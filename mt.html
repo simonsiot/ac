@@ -188,13 +188,14 @@
                     </div>
 
                     <div class="bg-sky-50 border-l-4 border-sky-400 text-sky-800 p-4 rounded-r-lg mb-6">
-                        <p class="font-bold"><i class="fa-solid fa-list-check mr-1"></i>配對前置需求（缺一不可）</p>
+                        <p class="font-bold"><i class="fa-solid fa-list-check mr-1"></i>配對前置需求</p>
                         <ul class="list-disc list-inside mt-2 space-y-1 text-base">
                             <li><b>手機請先連上家中 2.4GHz 的 Wi-Fi</b> — 手機連在 5GHz 或行動網路下會無法完成配對。</li>
-                            <li>家中要有<b>該平台的 Matter 網關</b>且在線，例如：
+                            <li>依使用的平台準備<b>網關／中樞</b>：
                                 <ul class="list-[circle] list-inside ml-6 mt-1 space-y-1">
-                                    <li><b>Google Home</b>：Nest Hub（第 2 代）或 Google TV Streamer（4K 電視盒）— 台灣目前僅這兩款支援，<b>Nest 音箱不支援</b></li>
-                                    <li><b>Apple 家庭</b>：HomePod／HomePod mini，或 Apple TV 4K（家庭中樞）</li>
+                                    <li><b>Google Home</b>：<b>一定要有 Google 網關</b>且在線，例如 Nest Mini（第 2 代）、Nest Hub（第 2 代）、Google TV Streamer</li>
+                                    <li><b>Aqara</b>：<b>一定要有 Aqara 網關</b>且在線</li>
+                                    <li><b>Apple 家庭</b>：<b>不需要中樞</b>也能配對使用；但沒有 HomePod／HomePod mini／Apple TV 4K（家庭中樞）時，<b>只能在家中同一個網路下控制</b>，出門在外無法控制</li>
                                     <li><b>Home Assistant</b>：已啟用 Matter 整合（Matter Server）的 HA 主機，配對用手機的 HA App</li>
                                 </ul>
                             </li>
@@ -667,7 +668,7 @@
                         <p class="font-bold text-slate-800"><i class="fa-solid fa-circle-question text-sky-600 mr-1"></i>配對到一半失敗？</p>
                         <ul class="list-disc list-inside ml-4 mt-2 space-y-1 text-base text-slate-600">
                             <li>確認手機連在家中 <b>2.4GHz</b> Wi-Fi（若 App 讓您選網路，也請選 2.4GHz 的）。</li>
-                            <li>確認家中有<b>該平台的 Matter 網關</b>且在線（見「設定步驟」的配對前置需求）。</li>
+                            <li>使用 Google Home、Aqara 時，確認家中有<b>該平台的網關</b>且在線（見「設定步驟」的配對前置需求）。</li>
                             <li>將模組重新上電，等 LED 回到呼吸燈後再試一次。</li>
                             <li>若之前配對過，請先在 App 中移除舊裝置，再到「系統」分頁按「清除配對」後重試。</li>
                         </ul>
@@ -677,8 +678,8 @@
                         <p class="font-bold text-slate-800"><i class="fa-solid fa-circle-question text-sky-600 mr-1"></i>配對成功，但 App 顯示「離線」？</p>
                         <ul class="list-disc list-inside ml-4 mt-2 space-y-1 text-base text-slate-600">
                             <li>看模組 LED：<b>恆滅</b>＝模組其實在線，問題多半在平台端 —
-                                <b>把家中的 Matter 網關重新啟動</b>（Google：Nest Hub 第 2 代或 Google TV Streamer；
-                                Apple：HomePod 或 Apple TV），等它上線後通常就恢復。</li>
+                                <b>把家中的網關／中樞重新啟動</b>（Google：Nest Mini 第 2 代、Nest Hub 第 2 代或 Google TV Streamer；
+                                Aqara：Aqara 網關；Apple：HomePod 或 Apple TV），等它上線後通常就恢復。</li>
                             <li>LED <b>短雙閃</b>＝模組斷線中，請檢查路由器。</li>
                             <li>都排除後仍離線：在 App 移除裝置 → 模組「清除配對」→ 重新配對一次。</li>
                         </ul>
