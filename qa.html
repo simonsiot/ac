@@ -184,6 +184,10 @@
                                 <p class="text-red-800"><b>目前不支援</b>：格力、禾聯、美的 (Media)、Panasonic 除濕機。</p>
                             </div>
                             <p>超過 10 年的舊機型多半沒有對應接頭。不確定的話，<b>拆機殼拍接頭照片用 LINE 傳給我看</b>，幫您確認再下單。</p>
+                            <div class="bg-sky-50 border-l-4 border-sky-400 p-3 rounded-r-md">
+                                <p class="text-sky-800 text-sm"><b>除濕機 / 全熱交換</b>：<b>日立除濕機</b>、<b>米多力吊隱除濕機</b>、<b>日立全熱交換</b> 有 ESPhome 標準版可用（需要 HA）；機器若內建原廠 Wi-Fi 模組，要拆掉換成我的模組。<br>
+                                    國際除濕機，以及大金、三菱電機、三菱重工、台達的全熱交換目前<b>不支援</b>。</p>
+                            </div>
                         </div>
                     </details>
 
@@ -252,7 +256,8 @@
                                 <p class="font-bold text-yellow-800">⚠️ 常見誤解</p>
                                 <ul class="text-yellow-800 text-sm space-y-1">
                                     <li>• <b>Apple TV ≠ HA Server</b>。Apple TV 只是家庭中樞，沒辦法跑 HA；標準版需要的是 HA。</li>
-                                    <li>• <b>兩版都支援完整模式</b>，但各平台 App 顯示的功能會依平台介面而異，最完整的資訊在 HA（標準版）或 MT 版的網頁控制台。</li>
+                                    <li>• <b>MT 版用 Google Home、Aqara 一定要有網關</b>；Apple 家庭沒有中樞也能用，但只能在家裡控制（見 <a href="#q1-9" class="underline">Q1.9</a>）。</li>
+                                    <li>• <b>兩版都支援完整模式</b>，但各平台 App 顯示的功能會依平台介面而異（見 <a href="#q3-3" class="underline">Q3.3</a>），最完整的資訊在 HA（標準版）或 MT 版的網頁控制台。</li>
                                 </ul>
                             </div>
                         </div>
@@ -345,6 +350,178 @@
                             <p class="text-slate-600">簡單一句話：<b>花錢省時間</b> 就買原廠 HK；<b>省錢花時間</b> 就選我的（標準版搭 HA，或 MT 版直接加入 Google Home / Apple 家庭）。</p>
                         </div>
                     </details>
+
+                    <!-- Q1.5 -->
+                    <details id="q1-5"
+                        class="group border border-sky-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-sky-50/60 hover:bg-sky-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sky-600 font-mono font-bold text-sm">Q1.5</span>
+                                <h3 class="text-lg font-semibold text-slate-900">吊隱式冷氣可以用嗎？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-sky-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <p>可以，一樣是看主機板上有沒有對應的接頭。吊隱的接頭在天花板裡，<b>爬上去拆蓋看最準</b>，拆之前請先<b>把冷氣斷電</b>。</p>
+                            <ul class="space-y-1.5 ml-1">
+                                <li>📌 <b>日立吊隱</b>：找主機板上「黑色」那顆插座（舊一點的型號長得不一樣，請對照安裝圖）</li>
+                                <li>📌 <b>大金吊隱</b>：同樣是 S21／S21 mini／S403／S403 mini 四種之一</li>
+                                <li>📌 <b>國際吊隱</b>：<code class="bg-slate-100 px-2 py-0.5 rounded text-sm">CN-SAA</code>（4-pin）＋<code class="bg-slate-100 px-2 py-0.5 rounded text-sm">CN-12V</code>（2-pin），下單請選「<b>國際吊隱</b>」，線材和壁掛不同</li>
+                                <li>📌 <b>三菱重工吊隱</b>：<b>FDUM 開頭的型號不支援</b>，其他可以用；下單時記得選「吊隱」，不要選壁掛</li>
+                            </ul>
+                            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-md">
+                                <p class="text-yellow-800 text-sm">⚠️ 模組<b>不要放進金屬盒（鐵盒）裡</b>，訊號會被擋住、容易斷線。</p>
+                            </div>
+                            <p>找不到或不確定，拍主機板照片用 LINE 傳給我，幫您確認再下單。<a href="where.html" class="text-sky-600 hover:underline">查看安裝位置圖解</a></p>
+                        </div>
+                    </details>
+
+                    <!-- Q1.6 -->
+                    <details id="q1-6"
+                        class="group border border-sky-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-sky-50/60 hover:bg-sky-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sky-600 font-mono font-bold text-sm">Q1.6</span>
+                                <h3 class="text-lg font-semibold text-slate-900">國際牌要選哪個選項？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-sky-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <p>國際牌依機型分成好幾種接頭，下單時請選對：</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-100">
+                                            <th class="border border-slate-200 p-2 text-left">冷氣類型</th>
+                                            <th class="border border-slate-200 p-2 text-left">機型例子</th>
+                                            <th class="border border-slate-200 p-2 text-left">下單選項</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white">
+                                        <tr>
+                                            <td class="border border-slate-200 p-2">機身右下方有外接模組接頭</td>
+                                            <td class="border border-slate-200 p-2">UJ、LJ</td>
+                                            <td class="border border-slate-200 p-2"><b>外接模組（CZ-T007）</b></td>
+                                        </tr>
+                                        <tr class="bg-slate-50">
+                                            <td class="border border-slate-200 p-2">冷氣本身內建 Wi-Fi</td>
+                                            <td class="border border-slate-200 p-2">UX、VX</td>
+                                            <td class="border border-slate-200 p-2"><b>內建 Wi-Fi</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-200 p-2">吊隱式</td>
+                                            <td class="border border-slate-200 p-2">UK 系列也是</td>
+                                            <td class="border border-slate-200 p-2"><b>國際吊隱</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="bg-sky-50 border-l-4 border-sky-400 p-3 rounded-r-md">
+                                <p class="text-sky-800 text-sm">💡 <b>內建 Wi-Fi 機型</b>：冷氣本身的 Wi-Fi 功能要<b>保持開啟</b>，關掉的話模組就會離線。</p>
+                            </div>
+                            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-md">
+                                <p class="text-yellow-800 text-sm">買成別的選項了？請先 LINE 告訴我，幫您確認。</p>
+                            </div>
+                            <p>不確定是哪一種，可以看 <a href="where.html" class="text-sky-600 hover:underline">安裝位置圖解</a>，或拍主機板照片 LINE 給我。</p>
+                        </div>
+                    </details>
+
+                    <!-- Q1.7 -->
+                    <details id="q1-7"
+                        class="group border border-sky-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-sky-50/60 hover:bg-sky-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sky-600 font-mono font-bold text-sm">Q1.7</span>
+                                <h3 class="text-lg font-semibold text-slate-900">冷氣原本有原廠 Wi-Fi 模組，怎麼辦？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-sky-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <ul class="space-y-1.5 ml-1">
+                                <li>🔁 要<b>把原廠模組拆掉</b>，我的模組插在它原本的插座上，<b>兩者只能選一個</b>。</li>
+                                <li>📱 拆掉後原廠 App 就不能用了，改用 HA／Apple 家庭／Google Home 控制。</li>
+                                <li>💰 不用另外買原廠模組。</li>
+                                <li>❄️ 之後冷氣換新機（同廠牌、同接頭），模組直接拔下來插到新機就好，不用重新設定。</li>
+                            </ul>
+                            <p>除濕機、全熱交換也一樣，內建原廠模組的要先拆掉。</p>
+                        </div>
+                    </details>
+
+                    <!-- Q1.8 -->
+                    <details id="q1-8"
+                        class="group border border-sky-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-sky-50/60 hover:bg-sky-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sky-600 font-mono font-bold text-sm">Q1.8</span>
+                                <h3 class="text-lg font-semibold text-slate-900">一對多、中央空調、海外可以用嗎？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-sky-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <ul class="space-y-1.5 ml-1">
+                                <li>🏠 <b>一對二、一對多</b>：<b>每台室內機都要一個模組</b>（一對二就要兩個）。</li>
+                                <li>🚫 <b>走 RS485 的中央空調</b>（例如日立 RS485 控制的多聯機）：不支援。</li>
+                                <li>✈️ <b>只在台灣販售</b>，不寄海外；可以請台灣的親友代收再轉寄。</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <!-- Q1.9 -->
+                    <details id="q1-9"
+                        class="group border border-sky-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-sky-50/60 hover:bg-sky-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sky-600 font-mono font-bold text-sm">Q1.9</span>
+                                <h3 class="text-lg font-semibold text-slate-900">MT 版，家裡需要準備什麼設備？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-sky-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <ul class="space-y-1.5 ml-1">
+                                <li>🍎 <b>Apple 家庭</b>：<b>不需要中樞</b>也能加入使用；但沒有 HomePod／Apple TV（家庭中樞）時，<b>只能在家裡同一個網路下控制</b>，出門在外沒辦法控制。</li>
+                                <li>🟢 <b>Google Home</b>：<b>一定要有 Google 網關</b>，例如 Nest Mini 第 2 代、Nest Hub 第 2 代、Google TV Streamer。</li>
+                                <li>🟠 <b>Aqara</b>：<b>一定要有 Aqara 網關</b>。</li>
+                                <li>🏡 <b>Home Assistant</b>：用 HA 手機 App 掃 QR code 加入即可。</li>
+                            </ul>
+                            <div class="bg-sky-50 border-l-4 border-sky-400 p-3 rounded-r-md">
+                                <p class="text-sky-800 text-sm">💡 已經有 HA 的話，建議直接買 <b>ESPhome 標準版</b>：功能一樣、比較便宜、看得到的資訊更多，也能再從 HA 轉到 Apple 家庭（見 <a href="#q3-2" class="underline">Q3.2</a>）。</p>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Q1.10 -->
+                    <details id="q1-10"
+                        class="group border border-sky-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-sky-50/60 hover:bg-sky-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sky-600 font-mono font-bold text-sm">Q1.10</span>
+                                <h3 class="text-lg font-semibold text-slate-900">MT 版賣場顯示「紀念幣」，是買錯了嗎？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-sky-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <p><b>沒有買錯，請放心下單。</b>選對<b>廠牌與接頭</b>即可。</p>
+                            <p>購買入口在 <a href="mt.html" class="text-sky-600 hover:underline font-semibold">MT 版說明書</a> 的<b>最下方「立即購買」</b>。</p>
+                        </div>
+                    </details>
                 </div>
             </section>
 
@@ -377,26 +554,32 @@
                             </span>
                         </summary>
                         <div class="p-5 border-t border-emerald-100 bg-white text-slate-700 leading-relaxed space-y-3">
-                            <p><b>不用先燒韌體</b>，出貨前我已經燒好了。請先確認您購買的版本，再依照下列順序操作：</p>
-                            <ol class="space-y-3 ml-1">
-                                <li><b>1. ⚡ 先用 Type-C 接電腦 / 充電器供電</b><br>
-                                    <span class="text-sm text-slate-600 ml-5">ESPHome 標準版／HK 版／終極版約 30 秒後會建立熱點；MT（Matter）版在全新或清除設定後會直接進入配對模式，若無法連上已設定的 Wi-Fi，約 60 秒後會重新建立熱點。</span>
-                                </li>
-                                <li><b>2. 📱 連上模組的熱點</b><br>
-                                    <span class="text-sm text-slate-600 ml-5"><b>MT（Matter）版：</b>熱點為開放網路，<b>不需要密碼</b>。<br>
-                                        <b>ESPHome 標準版／HK 版／終極版：</b>密碼固定為 <code class="bg-slate-100 px-2 py-0.5 rounded text-sm">12345678</code>。</span>
-                                </li>
-                                <li><b>3. 🌐 設定 Wi-Fi</b><br>
-                                    <span class="text-sm text-slate-600 ml-5"><b>MT（Matter）版：</b>通常會自動開啟設定頁；若沒有，請開啟 <code class="bg-slate-100 px-2 py-0.5 rounded text-sm">192.168.4.1</code>。<br>
-                                        <b>ESPHome 標準版／HK 版／終極版：</b>開啟 <code class="bg-slate-100 px-2 py-0.5 rounded text-sm">192.168.4.1/wifi</code>。接著選擇家中 2.4GHz Wi-Fi 並輸入密碼。</span>
-                                </li>
-                                <li><b>4. ✅ 確認加入對應平台並能正常控制</b><br>
-                                    <span class="text-sm text-slate-600 ml-5">至少先確認「看得到裝置 + 開關有反應」</span>
-                                </li>
-                                <li><b>5. 🔌 都正常後，才把模組接到冷氣</b></li>
-                            </ol>
+                            <p><b>不用先燒韌體</b>，出貨前我已經燒好了。兩個版本的設定方式不同，請先確認您購買的版本：</p>
+                            <p class="text-sm font-semibold text-slate-800">第一步都一樣：⚡ 先用 Type-C 接電腦 / 充電器供電（先不要插冷氣）</p>
+
+                            <div class="border border-slate-200 rounded-lg p-4 space-y-2">
+                                <p class="font-semibold text-slate-800">MT 版（掃 QR code，免連熱點）</p>
+                                <ol class="space-y-1.5 ml-1 text-sm">
+                                    <li>1. 綠燈恆亮幾秒後變成<b>呼吸燈</b>（慢慢亮、慢慢暗），代表在等待配對。</li>
+                                    <li>2. 手機先連上家中 <b>2.4GHz</b> Wi-Fi、<b>打開藍牙</b>，拿到模組旁邊。</li>
+                                    <li>3. 用 Apple 家庭／Google Home／Home Assistant「新增裝置」，掃<b>模組貼紙上的 QR code</b>，Wi-Fi 會在配對過程中自動設定好。</li>
+                                    <li>4. App 顯示成功後，<b>等綠燈熄滅（約 10～20 秒）再拔電</b>，太早拔要重新設定。</li>
+                                </ol>
+                                <p class="text-xs text-slate-500">Apple 家庭沒有中樞（HomePod／Apple TV）也能加入，但只能在家裡同一個網路下控制；Google Home、Aqara 一定要有網關（見 <a href="#q1-9" class="text-sky-600 hover:underline">Q1.9</a>）。完整說明請看 <a href="mt.html#set" class="text-sky-600 hover:underline">MT 版說明書</a>。</p>
+                            </div>
+
+                            <div class="border border-slate-200 rounded-lg p-4 space-y-2">
+                                <p class="font-semibold text-slate-800">ESPhome 標準版（需要 HA；舊款 HK 版、終極版也是這個步驟）</p>
+                                <ol class="space-y-1.5 ml-1 text-sm">
+                                    <li>1. 約 30 秒後模組會建立熱點，手機連上，密碼固定為 <code class="bg-slate-100 px-2 py-0.5 rounded text-sm">12345678</code>。</li>
+                                    <li>2. 開啟 <code class="bg-slate-100 px-2 py-0.5 rounded text-sm">192.168.4.1/wifi</code>，選擇家中 <b>2.4GHz</b> Wi-Fi 並輸入密碼。</li>
+                                    <li>3. 到 HA 加入自動發現的裝置，確認「看得到裝置 + 開關有反應」。</li>
+                                </ol>
+                            </div>
+
+                            <p class="font-semibold text-slate-800">最後：🔌 都正常後，才把模組接到冷氣</p>
                             <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded-r-md">
-                                <p class="text-red-800"><b>千萬不要省略前 4 步直接插冷氣！</b>萬一冷氣腳座有問題或接錯位置，會直接燒掉模組，事後無法挽回。</p>
+                                <p class="text-red-800"><b>千萬不要省略 USB 測試直接插冷氣！</b>萬一冷氣腳座有問題或接錯位置，會直接燒掉模組，事後無法挽回。</p>
                             </div>
                             <div class="bg-sky-50 border-l-4 border-sky-400 p-3 rounded-r-md">
                                 <p class="text-sky-800 text-sm">💡 Type-C 只是「設定 / 燒錄用」，裝上冷氣後就不需要 Type-C 了，模組會由冷氣主板供電。</p>
@@ -438,6 +621,29 @@
                                     <i class="fa-solid fa-image"></i>查看詳細接頭定位圖解
                                 </a>
                             </div>
+                        </div>
+                    </details>
+
+                    <!-- Q2.3 -->
+                    <details id="q2-3"
+                        class="group border border-emerald-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-emerald-50/60 hover:bg-emerald-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-emerald-600 font-mono font-bold text-sm">Q2.3</span>
+                                <h3 class="text-lg font-semibold text-slate-900">安裝到冷氣時要注意什麼？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-emerald-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <ul class="space-y-1.5 ml-1">
+                                <li>⚡ <b>先把冷氣斷電</b>再拆殼、插模組。</li>
+                                <li>🔥 模組不要碰到主機板或其他金屬零件，<b>短路</b>輕則模組故障，重則冷氣損壞。</li>
+                                <li>📶 不要放進金屬盒（鐵盒）裡，訊號會變差。</li>
+                                <li>🔧 不要塞得太深、太難拿，之後萬一要換比較方便（新版模組比以前厚一點）。</li>
+                            </ul>
                         </div>
                     </details>
 
@@ -512,6 +718,28 @@
                             </div>
                         </div>
                     </details>
+
+                    <!-- Q3.3 -->
+                    <details id="q3-3"
+                        class="group border border-violet-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-violet-50/60 hover:bg-violet-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-violet-600 font-mono font-bold text-sm">Q3.3</span>
+                                <h3 class="text-lg font-semibold text-slate-900">為什麼 Apple 家庭裡沒有送風、除濕？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-violet-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <p>Apple 家庭的冷氣（調溫器）介面本身<b>只有冷氣／暖氣／自動</b>，沒有送風和除濕。</p>
+                            <ul class="space-y-1.5 ml-1">
+                                <li>✅ <b>MT 版</b>：另外多了「<b>送風</b>」「<b>除濕</b>」兩個開關，可以直接切換，也看得出目前是不是在送風或除濕。</li>
+                                <li>ℹ️ <b>ESPhome 標準版經 HA 轉到 HomeKit</b>：在 HA 切成送風或除濕時，Apple 家庭會顯示成「自動」。需要的話可以在 HA 另外做開關，再一起轉到 HomeKit。</li>
+                            </ul>
+                        </div>
+                    </details>
                 </div>
             </section>
 
@@ -578,13 +806,16 @@
                             class="flex items-center justify-between p-4 cursor-pointer bg-amber-50/60 hover:bg-amber-50 transition-colors list-none select-none">
                             <div class="flex items-center gap-2">
                                 <span class="text-amber-600 font-mono font-bold text-sm">Q4.2</span>
-                                <h3 class="text-lg font-semibold text-slate-900">模組上的藍燈是什麼意思？</h3>
+                                <h3 class="text-lg font-semibold text-slate-900">模組上的綠燈是什麼意思？</h3>
                             </div>
                             <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
                                 <i class="fa-solid fa-chevron-down"></i>
                             </span>
                         </summary>
                         <div class="p-5 border-t border-amber-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <p>模組上有一顆<b>綠色 LED</b>。正常運作時是<b>熄滅</b>的，有在閃才代表還沒設定好或連線有狀況。兩個版本的燈號不同：</p>
+
+                            <p class="font-semibold text-slate-800">ESPhome 標準版</p>
                             <div class="overflow-x-auto">
                                 <table class="w-full text-sm border-collapse">
                                     <thead>
@@ -596,24 +827,82 @@
                                     </thead>
                                     <tbody class="bg-white">
                                         <tr>
-                                            <td class="border border-slate-200 p-2"><span class="text-blue-500">●</span> 慢閃（USB 測試時）</td>
-                                            <td class="border border-slate-200 p-2">正在找 Wi-Fi</td>
-                                            <td class="border border-slate-200 p-2 text-green-600">✅ 正常，等它連上</td>
+                                            <td class="border border-slate-200 p-2"><span class="text-green-500">●</span> 閃爍</td>
+                                            <td class="border border-slate-200 p-2">還沒連上 Wi-Fi，或還沒加入 HA</td>
+                                            <td class="border border-slate-200 p-2 text-green-600">✅ 設定中屬正常<br><span class="text-slate-600">已設定好卻又開始閃 → 檢查 Wi-Fi 與 HA 連線</span></td>
                                         </tr>
                                         <tr class="bg-slate-50">
-                                            <td class="border border-slate-200 p-2"><span class="text-blue-500">●</span> 先慢閃後不亮</td>
-                                            <td class="border border-slate-200 p-2">已連上 Wi-Fi</td>
+                                            <td class="border border-slate-200 p-2"><span class="text-slate-400">○</span> 熄滅</td>
+                                            <td class="border border-slate-200 p-2">已連上 Wi-Fi 並加入 HA</td>
                                             <td class="border border-slate-200 p-2 text-green-600">✅ 正常</td>
                                         </tr>
                                         <tr>
-                                            <td class="border border-slate-200 p-2"><span class="text-slate-400">○</span> 完全不亮（插冷氣後）</td>
+                                            <td class="border border-slate-200 p-2"><span class="text-slate-400">○</span> 插上冷氣後一下都沒亮過</td>
                                             <td class="border border-slate-200 p-2">沒有供電</td>
                                             <td class="border border-slate-200 p-2 text-rose-600"><b>❌ 不正常</b><br>檢查腳座是否插錯</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
-                            
+
+                            <p class="font-semibold text-slate-800">MT 版</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-100">
+                                            <th class="border border-slate-200 p-2 text-left">LED燈狀態</th>
+                                            <th class="border border-slate-200 p-2 text-left">意義</th>
+                                            <th class="border border-slate-200 p-2 text-left">要做什麼</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white">
+                                        <tr>
+                                            <td class="border border-slate-200 p-2"><span class="text-slate-400">○</span> 熄滅</td>
+                                            <td class="border border-slate-200 p-2">正常運作中</td>
+                                            <td class="border border-slate-200 p-2 text-green-600">✅ 不用做任何事</td>
+                                        </tr>
+                                        <tr class="bg-slate-50">
+                                            <td class="border border-slate-200 p-2"><span class="text-green-500">●</span> 呼吸燈（慢慢亮、慢慢暗）</td>
+                                            <td class="border border-slate-200 p-2">等待配對</td>
+                                            <td class="border border-slate-200 p-2">用 App 掃貼紙上的 QR code</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-200 p-2"><span class="text-green-500">●</span> 短雙閃（每 2 秒兩下）</td>
+                                            <td class="border border-slate-200 p-2">Wi-Fi 斷線，自動重連中</td>
+                                            <td class="border border-slate-200 p-2">檢查路由器</td>
+                                        </tr>
+                                        <tr class="bg-slate-50">
+                                            <td class="border border-slate-200 p-2"><span class="text-green-500">●</span> 快閃（每秒 2 下）</td>
+                                            <td class="border border-slate-200 p-2">設定熱點已開啟</td>
+                                            <td class="border border-slate-200 p-2">連上模組熱點，重新設定 Wi-Fi</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="text-sm text-slate-600">MT 版其他燈號（三短閃、極速閃）請看 <a href="mt.html#led" class="text-sky-600 hover:underline">MT 版說明書的燈號說明</a>。</p>
+
+                        </div>
+                    </details>
+
+                    <!-- Q4.3 -->
+                    <details id="q4-3"
+                        class="group border border-amber-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-amber-50/60 hover:bg-amber-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-amber-600 font-mono font-bold text-sm">Q4.3</span>
+                                <h3 class="text-lg font-semibold text-slate-900">換了路由器 / Wi-Fi 密碼，要怎麼重新設定？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-amber-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <ul class="space-y-1.5 ml-1">
+                                <li><b>ESPhome 標準版</b>：連不到原本的 Wi-Fi 時，模組會自己重新建立熱點。照 <a href="#q2-1" class="text-sky-600 hover:underline">Q2.1</a> 的步驟連上熱點（密碼 <code class="bg-slate-100 px-2 py-0.5 rounded text-sm">12345678</code>）→ 開 <code class="bg-slate-100 px-2 py-0.5 rounded text-sm">192.168.4.1/wifi</code> 設定新的 Wi-Fi 即可。</li>
+                                <li><b>MT 版</b>：模組還連得上網時，到網頁控制台「系統」→「變更 WiFi」；已經連不上時，等約 2 分鐘模組會自動開熱點（燈號快閃），連上熱點（不用密碼）開 <code class="bg-slate-100 px-2 py-0.5 rounded text-sm">192.168.4.1</code> 設定。<b>兩種方式配對都會保留</b>，不用重新加入 App。</li>
+                            </ul>
+                            <p>新的 Wi-Fi 一樣要是 <b>2.4GHz</b>。</p>
                         </div>
                     </details>
                 </div>
@@ -670,6 +959,9 @@
                             </span>
                         </summary>
                         <div class="p-5 border-t border-rose-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <div class="bg-sky-50 border-l-4 border-sky-400 p-3 rounded-r-md">
+                                <p class="text-sky-800 text-sm">🛡️ 模組保固 <b>6 個月</b>，<b>自取貨日起算</b>。</p>
+                            </div>
                             <p>標準流程（<b>不用付任何運費</b>）：</p>
                             <ol class="space-y-3 ml-1">
                                 <li><b>1. 💬 先 LINE 告知狀況</b><br>
@@ -689,6 +981,25 @@
                             <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded-r-md">
                                 <p class="text-red-800 text-sm">⚠️ <b>例外</b>：因「插錯接頭」造成的燒毀<b>不在保固範圍</b>。這就是為什麼章節 2 一直強調要先 USB 測試 + 拍照確認接頭。</p>
                             </div>
+                        </div>
+                    </details>
+
+                    <!-- Q5.3 -->
+                    <details id="q5-3"
+                        class="group border border-rose-100 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                        <summary
+                            class="flex items-center justify-between p-4 cursor-pointer bg-rose-50/60 hover:bg-rose-50 transition-colors list-none select-none">
+                            <div class="flex items-center gap-2">
+                                <span class="text-rose-600 font-mono font-bold text-sm">Q5.3</span>
+                                <h3 class="text-lg font-semibold text-slate-900">冷氣要報修，模組要拆嗎？會影響保固嗎？</h3>
+                            </div>
+                            <span class="text-slate-400 group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="p-5 border-t border-rose-100 bg-white text-slate-700 leading-relaxed space-y-3">
+                            <p>目前<b>沒有遇過因為裝了模組而被拒絕保固</b>的情況。</p>
+                            <p>如果擔心，叫修前先把模組拔下來即可，修好再插回去。</p>
                         </div>
                     </details>
                 </div>
@@ -727,26 +1038,25 @@
                             </span>
                         </summary>
                         <div class="p-5 border-t border-slate-200 bg-white text-slate-700 leading-relaxed space-y-3">
-                            <p>一般用不到。<b>只有要更新到新版功能 / 修 bug 時才需要重燒</b>。</p>
+                            <p>一般用不到。<b>只有要更新到新版功能 / 修 bug 時才需要更新</b>，能正常使用就不用特別更新。</p>
 
                             <div>
-                                <p class="font-semibold text-slate-800 mb-2">方式 1：USB 線燒（最穩）</p>
+                                <p class="font-semibold text-slate-800 mb-2">ESPhome 標準版</p>
                                 <ol class="space-y-1 ml-1 text-sm">
-                                    <li>1. 到 GitHub 下載 bin 檔：<a href="https://github.com/xangin/TaiSEIA_ESPhome_samples" target="_blank"
-                                            class="text-sky-600 hover:underline">TaiSEIA_ESPhome_samples</a></li>
-                                    <li>2. 模組接電腦 Type-C</li>
-                                    <li>3. 開 ESPhome 線上燒錄頁面 → <b>Connect</b> → 選 <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">USB Single Serial</code> → <b>INSTALL</b> → 選 bin</li>
-                                    <li>4. 燒完要 <b>重新設定 Wi-Fi</b>（連模組熱點 → 輸入家中 Wi-Fi）</li>
+                                    <li>1. <b>線上更新（建議，不用拆）</b>：瀏覽器開啟模組的 IP。<b>26.7.13（含）以後</b>的版本，頁面上有「<b>檢查更新</b>」按鈕，模組每週也會自動檢查一次，更新後不用重設 Wi-Fi。</li>
+                                    <li>2. 更舊的版本：到 <a href="https://fw.siot.cc" target="_blank" class="text-sky-600 hover:underline">fw.siot.cc</a> 輸入訂單編號，下載 <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">ota.bin</code>，在模組 IP 頁面上傳。更新後 <b>Wi-Fi 可能被清除</b>，需要重新設定。</li>
+                                    <li>3. <b>USB 重燒（救機用）</b>：從 fw.siot.cc 下載 <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">factory.bin</code>，模組接電腦，用 Chrome／Edge 開 <a href="https://web.esphome.io" target="_blank" class="text-sky-600 hover:underline">web.esphome.io</a> → <b>CONNECT</b> → 選有「USB JTAG」字樣的連接埠 → <b>INSTALL</b> → 選檔案。燒完要<b>重新設定 Wi-Fi</b>。</li>
                                 </ol>
+                                <p class="text-xs text-slate-500 mt-1">詳細步驟請看 <a href="esphome.html" class="text-sky-600 hover:underline">ESPhome 標準版說明書</a>。</p>
                             </div>
 
                             <div>
-                                <p class="font-semibold text-slate-800 mb-2">方式 2：OTA 線上燒（不用拆）</p>
+                                <p class="font-semibold text-slate-800 mb-2">MT 版</p>
                                 <ol class="space-y-1 ml-1 text-sm">
-                                    <li>1. 到 HA 找出模組的 IP 位址</li>
-                                    <li>2. 瀏覽器連上該 IP，捲到最下方「OTA update」</li>
-                                    <li>3. 上傳 <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">ota.bin</code> → 等顯示「OTA 完成」即可</li>
+                                    <li>1. <b>線上更新（建議）</b>：開啟模組 IP → 「系統」分頁 → 按「<b>檢查更新</b>」。Wi-Fi 和配對都會保留。</li>
+                                    <li>2. <b>USB 重燒（救機用）</b>：模組接電腦，用 Chrome／Edge 開 <a href="https://flash.siot.cc" target="_blank" class="text-sky-600 hover:underline">flash.siot.cc</a>，會自動抓對應廠牌的韌體。重燒會清除設定，燒完要重新配對。</li>
                                 </ol>
+                                <p class="text-xs text-slate-500 mt-1">詳細步驟請看 <a href="mt.html#ota" class="text-sky-600 hover:underline">MT 版說明書</a>。</p>
                             </div>
                         </div>
                     </details>
