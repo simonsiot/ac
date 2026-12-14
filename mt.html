@@ -133,7 +133,7 @@
                         <p class="text-slate-600">目前支援以下廠牌空調：</p>
                         <ul class="ml-4 space-y-1 text-slate-600 list-disc list-inside">
                             <li><span class="font-semibold">國際 (Panasonic)</span></li>
-                            <li><span class="font-semibold">日立 (Hitachi)</span></li>
+                            <li><span class="font-semibold">日立 (Hitachi)</span>（含舊款機型）</li>
                             <li><span class="font-semibold">大金 (Daikin)</span></li>
                             <li><span class="font-semibold">三菱重工 (Mitsubishi Heavy Industries)</span></li>
                             <li><span class="font-semibold">三菱電機 (Mitsubishi Electric)</span></li>
@@ -305,7 +305,7 @@
                                 </tr>
                                 <tr class="border-b border-slate-100">
                                     <td class="py-3 pr-4 whitespace-nowrap"><span class="led led-on"></span> 三短閃循環</td>
-                                    <td class="py-3 pr-4">①辨識模式 — 在 App 按「識別裝置」時閃約 10 秒<br>②長按 BOOT 鍵重設時＝「已觸發，可以放手了」</td>
+                                    <td class="py-3 pr-4">①辨識模式 — 在 App 按「識別裝置」時閃約 10 秒<br>②按住重設小洞內的按鍵時＝「已觸發，可以放手了」</td>
                                     <td class="py-3">①確認「是哪一台」，多台同型機時很好用<br>②放開按鍵即完成重設（見「重設步驟」）</td>
                                 </tr>
                                 <tr>
@@ -357,7 +357,8 @@
                             <li>用手機搜尋 Wi-Fi，連上名稱為
                                 <code class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">mt-st01-&lt;廠牌&gt;-XXXXXX</code>
                                 的熱點（<b>開放無密碼</b>；國際 <code class="bg-slate-200 px-1 rounded font-mono">pa</code>、日立
-                                <code class="bg-slate-200 px-1 rounded font-mono">ht</code>、大金
+                                <code class="bg-slate-200 px-1 rounded font-mono">ht</code>、日立舊款
+                                <code class="bg-slate-200 px-1 rounded font-mono">htv2</code>、大金
                                 <code class="bg-slate-200 px-1 rounded font-mono">dk</code>、三菱重工
                                 <code class="bg-slate-200 px-1 rounded font-mono">mhi</code>、三菱電機
                                 <code class="bg-slate-200 px-1 rounded font-mono">mt</code>）。</li>
@@ -510,12 +511,29 @@
                                 class="shot mt-4 max-w-[16rem] mx-auto w-full">
                         </div>
 
+                        <!-- 送風／除濕模式開關 -->
+                        <div>
+                            <h3 class="text-xl font-bold text-sky-700 mb-2"><i
+                                    class="fa-solid fa-toggle-on mr-2"></i>送風模式、除濕模式開關</h3>
+                            <p class="text-slate-600">「家庭」App 的空調磚只有「關閉、冷氣、暖氣、自動」可選，沒有送風與除濕。因此模組會另外提供兩個開關（以插座圖示顯示）：<span
+                                    class="font-semibold">「送風模式」</span>與<span class="font-semibold">「除濕模式」</span>。</p>
+                            <ul class="mt-3 ml-4 space-y-1 text-slate-600 text-base list-disc list-inside">
+                                <li>打開開關：冷氣切換到該模式運轉。</li>
+                                <li>關閉開關：冷氣關機。</li>
+                                <li>用遙控器或網頁控制台切到送風／除濕時，對應的開關也會跟著亮起，一眼就知道目前模式。</li>
+                            </ul>
+                            <div class="mt-3 bg-sky-50 border-l-4 border-sky-400 text-sky-800 p-3 rounded-r-lg text-base">
+                                <p><span class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i>小提醒：</span>冷氣在送風或除濕模式運轉時，空調磚會顯示「關閉」，這是「家庭」App 本身的顯示限制，不是故障；請以這兩個開關確認目前狀態。關機後防霉送風進行中，「送風模式」開關也會亮起。</p>
+                            </div>
+                            <p class="mt-2 text-slate-500 text-base">※ 需更新到 2026 年 11 月底以後的韌體才有這兩個開關，更新方式見下方「<a href="#ota" class="underline">韌體更新</a>」。</p>
+                        </div>
+
                         <!-- 遷移房間注意事項 -->
                         <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-4 rounded-r-lg">
                             <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>遷移房間注意事項（重要！）</p>
                             <p class="mt-1 text-slate-700">由於自動調溫器（空調）本身並不含風速控制，模組會另外以一個獨立的「<span
                                     class="font-semibold">風扇</span>」配件來提供風速調整。加入「家庭」App 後，如需將裝置遷移到其他房間，請<span
-                                    class="font-bold underline text-red-600">務必將「冷氣（自動調溫器）」與「風扇」一起遷移</span>，否則會造成風速調整功能消失。</p>
+                                    class="font-bold underline text-red-600">務必將「冷氣（自動調溫器）」、「風扇」以及「送風模式」「除濕模式」開關一起遷移</span>，否則會造成風速調整等功能消失。</p>
                             <div class="mt-3 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-3 rounded-r-lg">
                                 <p><span class="font-bold"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>補救方式：</span>若風速功能已消失或配件遍尋不著，請至控制台「<a
                                         href="#reset" class="font-semibold underline hover:text-yellow-900">系統</a>」分頁的「配對重置」按下「<span
@@ -628,8 +646,8 @@
                             <span class="font-semibold text-red-600">實體重設按鈕（網頁進不去時的最後手段）：</span>
                             <p class="ml-6 mt-1 text-slate-600">當網頁控制台完全連不上、上述方式都無法操作時：</p>
                             <ol class="list-decimal list-inside ml-10 mt-2 space-y-1 text-slate-600 text-base">
-                                <li>模組<b>維持通電</b>，拆開模組外殼，找到電路板上的 <b>BOOT 按鍵</b>。</li>
-                                <li><b>長按 BOOT 鍵約 10 秒</b>，直到綠色 LED 出現<b>三短閃</b>。</li>
+                                <li>模組<b>維持通電</b>，找到模組<b>正面左下角的小洞</b>（裡面就是重設按鍵，不用拆外殼）。</li>
+                                <li>用<b>迴紋針或牙籤</b>伸進小洞<b>按住約 10 秒</b>，直到綠色 LED 出現<b>三短閃</b>。</li>
                                 <li>看到三短閃後<b>放開按鍵</b>，模組隨即清除全部資料並自動重開機，回到<b>呼吸燈</b>（等待配對）。</li>
                             </ol>
                             <p class="ml-6 mt-2 text-slate-500 text-base">※ 效果等同「恢復出廠設定」。請務必<b>看到三短閃才放手</b>；
@@ -717,7 +735,7 @@
                     <div>
                         <p class="font-bold text-slate-800"><i class="fa-solid fa-circle-question text-sky-600 mr-1"></i>網頁控制台連不上、什麼都動不了？</p>
                         <p class="ml-4 mt-2 text-base text-slate-600">用「<a href="#reset"
-                                class="text-sky-600 hover:underline">重設步驟</a>」的<b>實體重設按鈕</b>：通電中拆殼長按 BOOT 鍵約 10 秒，
+                                class="text-sky-600 hover:underline">重設步驟</a>」的<b>實體重設按鈕</b>：通電中用迴紋針按住模組正面左下角小洞內的按鍵約 10 秒，
                             看到 LED <b>三短閃</b>再放手，即完全重設回到可配對狀態。</p>
                     </div>
 
