@@ -56,6 +56,17 @@
         }
         .led-on { background: #16a34a; box-shadow: 0 0 6px #4ade80; }
         .led-off { background: #cbd5e1; }
+
+        /* 線上試用的廠牌按鈕 */
+        .demo-brand {
+            padding: 0.4rem 0.9rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 9999px;
+            color: #334155;
+            background: #fff;
+        }
+        .demo-brand:hover { border-color: #0284c7; }
+        .demo-brand[aria-pressed="true"] { background: #0284c7; border-color: #0284c7; color: #fff; font-weight: 700; }
     </style>
 </head>
 
@@ -145,7 +156,8 @@
                         </ul>
 
                         <p class="text-slate-600">除了平台配對外，模組本身內建一個<span class="font-semibold">網頁控制台</span>，連上家中 Wi-Fi
-                            後，直接在瀏覽器開啟裝置 IP 即可<b>不經雲端、區網直接控制</b>，並查看冷氣即時狀態。</p>
+                            後，直接在瀏覽器開啟裝置 IP 即可<b>不經雲端、區網直接控制</b>，並查看冷氣即時狀態。可以先<a href="#demo"
+                                class="text-sky-600 hover:underline font-semibold">線上試用</a>。</p>
                         <img src="img/mt_state.png" alt="網頁控制台 - 狀態頁"
                             class="shot mt-2 max-w-[18rem] mx-auto w-full">
 
@@ -156,8 +168,15 @@
                                 <li>模式：冷氣／暖氣／除濕／送風／自動</li>
                                 <li>設定溫度</li>
                                 <li>風速：Auto 自動 + 各廠牌支援的數段（靜音／弱／中／強…）</li>
-                                <li>防霉乾燥：冷氣／除濕運轉關機後<b>自動送風</b>吹乾室內機（可開關、送風時間可調）</li>
-                                <li>各廠牌專屬功能（依機型而異）：上下／左右葉片擺動位置、動向感應，以及如國際的 econavi、nanoeX、蜂鳴器、三菱電機的 i-See 等</li>
+                                <li>防霉乾燥：冷氣／除濕／自動模式運轉滿 10 分鐘，關機後會<b>自動送風</b>吹乾室內機（可開關、送風時間可調）</li>
+                            </ul>
+                            <p class="text-slate-700 font-bold mt-4 mb-2"><i class="fa-solid fa-list-check text-sky-600 mr-1"></i>各廠牌的其他功能（依機型而異）</p>
+                            <ul class="ml-1 space-y-1 text-slate-600 text-base list-disc list-inside">
+                                <li><b>國際</b>：上下／左右葉片位置、動向感應、蜂鳴器、econavi、nanoeX</li>
+                                <li><b>日立</b>：上下／左右擺動、左右葉片位置、蜂鳴器、機器內建的防霉與凍洗</li>
+                                <li><b>日立舊款</b>：上下／左右擺動、左右葉片位置、蜂鳴器</li>
+                                <li><b>大金</b>：上下／左右擺動</li>
+                                <li><b>三菱重工</b>、<b>三菱電機</b>：上下／左右葉片位置</li>
                             </ul>
                         </div>
 
@@ -168,6 +187,71 @@
             </details>
 
             <h2 class="text-lg font-bold text-slate-500 border-t border-slate-200 pt-6">日常使用</h2>
+
+            <!-- ========== 線上試用（嵌入 mt-demo.html） ========== -->
+            <details id="demo" open
+                class="group border border-slate-200 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                <summary
+                    class="flex items-center justify-between p-4 cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors list-none select-none">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-2xl font-bold text-slate-900">線上試用控制台</h2>
+                        <a href="#demo" class="text-slate-400 hover:text-sky-600 transition-colors"
+                            onclick="event.stopPropagation();"><i class="fa-solid fa-link text-lg"></i></a>
+                    </div>
+                    <span class="text-slate-500 group-open:rotate-180 transition-transform duration-300"><i
+                            class="fa-solid fa-chevron-down"></i></span>
+                </summary>
+
+                <div class="p-4 sm:p-6 border-t border-slate-200 bg-white">
+                    <p class="text-lg text-slate-600">這是模組內建的網頁控制台，資料是模擬的，可以隨意操作，不會影響任何冷氣。</p>
+
+                    <p class="mt-4 font-bold text-slate-800">選擇冷氣廠牌</p>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                            <button type="button" data-brand="pa" class="demo-brand">國際</button>
+                            <button type="button" data-brand="ht" class="demo-brand">日立</button>
+                            <button type="button" data-brand="htv2" class="demo-brand">日立舊款</button>
+                            <button type="button" data-brand="dk" class="demo-brand">大金</button>
+                            <button type="button" data-brand="mhi" class="demo-brand">三菱重工</button>
+                            <button type="button" data-brand="mt" class="demo-brand">三菱電機</button>
+                    </div>
+
+                    <div class="mt-6 grid gap-6 md:grid-cols-[1fr_21rem] items-start">
+                        <div>
+                            <p class="font-bold text-slate-800 mb-3">可以試試看</p>
+                            <ol class="space-y-4">
+                                <li class="flex gap-3">
+                                    <span class="shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white text-sm font-bold flex items-center justify-center">1</span>
+                                    <div><p class="font-bold text-slate-800">控制冷氣</p><p class="text-slate-600 text-base">到「控制」換模式、風速、溫度，再回「狀態」看變化。</p></div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <span class="shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white text-sm font-bold flex items-center justify-center">2</span>
+                                    <div><p class="font-bold text-slate-800">看防霉乾燥怎麼運作</p><p class="text-slate-600 text-base">在「控制」按「關機」，往下找到「防霉乾燥」，會看到倒數、自動送風，最後關機。</p></div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <span class="shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white text-sm font-bold flex items-center justify-center">3</span>
+                                    <div><p class="font-bold text-slate-800">加入第二個平台</p><p class="text-slate-600 text-base">到「配對」按「開啟配對窗口」，再點 QR code 模擬掃描。</p></div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <span class="shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white text-sm font-bold flex items-center justify-center">4</span>
+                                    <div><p class="font-bold text-slate-800">更新韌體</p><p class="text-slate-600 text-base">到「系統」按「檢查更新」，再按「立即更新」。</p></div>
+                                </li>
+                            </ol>
+                            <p class="mt-4 text-sm text-slate-500">示範中的倒數時間有加快。實際能用的功能與顯示項目，會依冷氣機型而不同。</p>
+                            <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-base">
+                                <button type="button" id="demo-reset" class="text-sky-600 hover:underline font-semibold"><i
+                                        class="fa-solid fa-rotate-left mr-1"></i>重新開始</button>
+                                <a id="demo-full" href="mt-demo.html?b=pa" target="_blank"
+                                    class="text-sky-600 hover:underline font-semibold"><i
+                                        class="fa-solid fa-up-right-from-square mr-1"></i>用整個畫面開啟</a>
+                            </div>
+                        </div>
+                        <div class="order-first md:order-none w-full max-w-[21rem] mx-auto rounded-[2.25rem] bg-slate-800 p-1.5 sm:p-2.5 shadow-xl">
+                            <iframe id="demo-frame" src="mt-demo.html?b=pa" title="網頁控制台示範" loading="lazy"
+                                class="block w-full h-[36rem] rounded-[1.75rem] bg-white"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </details>
 
             <!-- ========== 介面說明 ========== -->
             <details id="ui"
@@ -197,17 +281,17 @@
                             <img src="img/mt_state.png" alt="狀態分頁" class="shot max-w-[16rem] mx-auto w-full">
                             <div>
                                 <h3 class="text-xl font-bold text-sky-700"><i class="fa-solid fa-gauge-high mr-2"></i>狀態</h3>
-                                <p class="text-slate-600 mt-2 text-base">顯示冷氣即時狀態：運轉模式、設定／室內／室外溫度、風速、即時與累計耗電量、清潔濾網提示。下方「裝置資訊」可看到
+                                <p class="text-slate-600 mt-2 text-base">顯示冷氣即時狀態：運轉模式、設定與室內溫度、風速。依廠牌與機型，還會顯示室外溫度、耗電量、壓縮機頻率、清潔濾網提示、i-See 狀態等。下方「裝置資訊」可看到
                                     Hostname、Wi-Fi 模式、IP、MAC、<b>韌體版本</b>、運行時間與可用記憶體。</p>
                             </div>
                         </div>
 
                         <!-- 控制 -->
                         <div class="grid sm:grid-cols-2 gap-4 items-start">
-                            <img src="img/mt_control.png" alt="控制分頁" class="shot max-w-[16rem] mx-auto w-full sm:order-2">
+                            <img src="img/mt_control_v2.png" alt="控制分頁" class="shot max-w-[16rem] mx-auto w-full sm:order-2">
                             <div class="sm:order-1">
                                 <h3 class="text-xl font-bold text-sky-700"><i class="fa-solid fa-sliders mr-2"></i>控制</h3>
-                                <p class="text-slate-600 mt-2 text-base">完整操控：模式（關機／冷氣／暖氣／除濕／送風／自動）、風速、溫度、<b>防霉乾燥</b>（關機後自動送風、時間可調）、上下／左右葉片擺動位置與動向感應，以及各廠牌專屬的功能切換（如蜂鳴器、econavi、nanoeX）與動作按鈕（清除濾網通知、重設耗電量）。操作為即時反饋，與
+                                <p class="text-slate-600 mt-2 text-base">完整操控：模式（關機／冷氣／暖氣／除濕／送風／自動）、風速、溫度、<b>防霉乾燥</b>（關機後自動送風、時間可調）與葉片。國際、日立另有蜂鳴器等功能切換，以及「清除濾網通知」「重設耗電量」按鈕（日立舊款沒有這兩個按鈕）。操作為即時反饋，與
                                     App 端雙向同步。</p>
                             </div>
                         </div>
@@ -218,7 +302,7 @@
                             <div>
                                 <h3 class="text-xl font-bold text-sky-700"><i class="fa-solid fa-qrcode mr-2"></i>配對</h3>
                                 <p class="text-slate-600 mt-2 text-base">顯示 QR code 與 11 碼配對碼，供 Google Home／Apple
-                                    家庭／Home Assistant 加入。也可看到目前已配對的 controller 數量。<b>必須先完成配對，才能正常控制裝置</b>。</p>
+                                    家庭／Home Assistant 加入。也可看到目前已配對幾個平台。<b>必須先完成配對，才能正常控制裝置</b>。</p>
                                 <p id="multi" class="text-slate-600 mt-2 text-base"><b>加入其他平台：</b>按「<b>開啟配對窗口（15 分鐘）</b>」，再到新平台掃<b>同一組 QR
                                         code</b> 即可（不需清除配對），多個平台可同時控制；也可提前關閉窗口。</p>
                             </div>
@@ -248,10 +332,10 @@
 
                         <!-- 系統 -->
                         <div class="grid sm:grid-cols-2 gap-4 items-start">
-                            <img src="img/mt_system.png" alt="系統分頁" class="shot max-w-[16rem] mx-auto w-full sm:order-2">
+                            <img src="img/mt_system_v2.png" alt="系統分頁" class="shot max-w-[16rem] mx-auto w-full sm:order-2">
                             <div class="sm:order-1">
                                 <h3 class="text-xl font-bold text-sky-700"><i class="fa-solid fa-gear mr-2"></i>系統</h3>
-                                <p class="text-slate-600 mt-2 text-base">提供管理功能：<b>變更 WiFi</b>、<b>韌體更新（OTA）</b>（線上檢查更新或手動上傳）、<b>配對重置</b>、<b>恢復出廠設定</b>，以及<b>重新開機</b>。</p>
+                                <p class="text-slate-600 mt-2 text-base">提供管理功能：<b>變更 WiFi</b>、<b>韌體更新（OTA）</b>（線上檢查更新）、<b>配對重置</b>、<b>恢復出廠設定</b>，以及<b>重新開機</b>。</p>
                             </div>
                         </div>
                     </div>
@@ -298,11 +382,11 @@
                                     class="font-semibold">0% 時即為自動風速（Auto）</span>，由空調本身依室溫自動決定風速；其餘數值則對應由弱至強的各段風速。<br>
                                 由於各品牌支援的風速段數不同，滑桿並非每 1% 都有實際效果，而是會依廠牌對應至各自支援的風速檔位：</p>
                             <ul class="mt-3 ml-4 space-y-1 text-slate-600 text-base list-disc list-inside">
-                                <li><span class="font-semibold">國際 (Panasonic)</span>：靜音、弱、中、強，共 4 段</li>
+                                <li><span class="font-semibold">國際 (Panasonic)</span>：靜音、弱、中、強、最強，共 5 段</li>
                                 <li><span class="font-semibold">日立 (Hitachi)</span>：靜音、弱、中、強，共 4 段</li>
                                 <li><span class="font-semibold">大金 (Daikin)</span>：靜音、1、2、3、4、5，共 6 段</li>
                                 <li><span class="font-semibold">三菱電機 (Mitsubishi Electric)</span>：靜音、1、2、3、4，共 5 段</li>
-                                <li><span class="font-semibold">三菱重工 (Mitsubishi Heavy Industries)</span>：超低、弱、中、強，共 4 段
+                                <li><span class="font-semibold">三菱重工 (Mitsubishi Heavy Industries)</span>：靜音、弱、中、強，共 4 段
                                 </li>
                             </ul>
                             <img src="img/hk_fan.png" alt="Apple 家庭 風速調整滑桿"
@@ -500,10 +584,11 @@
                                 class="fa-solid fa-cloud-arrow-down mr-2"></i>方式一：線上檢查更新（建議）</h3>
                         <ol class="list-decimal list-inside space-y-4 text-lg text-slate-700">
                             <li>在控制台開啟「<span class="font-semibold">系統</span>」分頁，找到「韌體更新 (OTA)」。</li>
-                            <li>按下 <span class="font-bold bg-slate-100 border border-slate-300 px-2 py-1 rounded text-sm">檢查更新</span>，模組會自動向線上比對是否有新版本。</li>
-                            <li>若有新版，畫面會顯示新版本號與更新說明，按下「<span class="font-bold">立即更新</span>」，模組會自動下載並更新，完成後自動重開。</li>
+                            <li>按下 <span class="font-bold bg-slate-100 border border-slate-300 px-2 py-1 rounded text-sm">檢查更新</span>，網頁會上網比對是否有新版本。</li>
+                            <li>若有新版，畫面會顯示新版本號與更新說明，按下「<span class="font-bold">立即更新</span>」，等進度跑完，模組會自動重開。</li>
+                            <li>更新檔是由您的手機或電腦下載後傳給模組，過程中請保持上網，<b>不要關閉這個頁面</b>。</li>
                         </ol>
-                        <img src="img/mt_system.png" alt="系統分頁的檢查更新"
+                        <img src="img/mt_system_v2.png" alt="系統分頁的檢查更新"
                             class="shot mt-4 max-w-[18rem] mx-auto w-full">
                     </div>
 
@@ -760,6 +845,25 @@
         }
         document.addEventListener('DOMContentLoaded', handleHashTarget);
         window.addEventListener('hashchange', handleHashTarget);
+
+        // 線上試用：切換廠牌、重新開始（用 replace 才不會多出一筆上一頁紀錄）
+        let demoBrand = 'pa';
+        function loadDemo(brand) {
+            demoBrand = brand;
+            const url = 'mt-demo.html?b=' + brand;
+            document.getElementById('demo-frame').contentWindow.location.replace(new URL(url, location.href));
+            document.getElementById('demo-full').href = url;
+            markBrand();
+        }
+        function markBrand() {
+            document.querySelectorAll('.demo-brand').forEach(b => b.setAttribute('aria-pressed', b.dataset.brand === demoBrand));
+        }
+        document.querySelectorAll('.demo-brand').forEach(b => b.onclick = () => loadDemo(b.dataset.brand));
+        document.getElementById('demo-reset').onclick = () => {
+            try { sessionStorage.removeItem('tab'); } catch (_) { }
+            loadDemo(demoBrand);
+        };
+        markBrand();
     </script>
 </body>
 

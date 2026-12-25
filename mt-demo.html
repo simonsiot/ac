@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>MT 版網頁控制台示範 - Simon IoT</title>
+    <link rel="icon" href="img/favicon.png" type="image/png">
+    <!--
+      MT 版網頁控制台的示範頁，嵌在 mt.html#demo。
+      畫面與操作程式取自模組韌體（web_server.cpp 與各廠牌 brand.cpp），
+      只把「向模組讀寫資料」換成下方「模擬的模組」，不會連到任何裝置。
+      網址參數 ?b= 可指定廠牌：pa、ht、htv2、dk、mt、mhi；?tab= 可指定分頁：status、ctrl、pair、log、sys。
+    -->
+    <style>
+*{box-sizing:border-box}
+body{font-family:'Noto Sans TC','PingFang TC','Inter',-apple-system,system-ui,sans-serif;margin:0;padding:0;color:#0d4f8d;background:#f0f4f8 radial-gradient(at 0% 0%,hsla(210,100%,96%,1) 0,transparent 50%),radial-gradient(at 100% 0%,hsla(210,100%,94%,1) 0,transparent 50%),radial-gradient(at 100% 100%,hsla(210,100%,96%,1) 0,transparent 50%),radial-gradient(at 0% 100%,hsla(210,100%,94%,1) 0,transparent 50%);background-attachment:fixed;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(13,79,141,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(13,79,141,.03) 1px,transparent 1px);background-size:20px 20px}
+.wrap{max-width:520px;margin:0 auto;padding:1rem .9rem 2rem}
+.hdr{display:flex;align-items:center;gap:1rem;padding:.4rem 0 1rem}
+.hdr .logo{width:96px;height:96px;flex-shrink:0;filter:drop-shadow(0 4px 12px rgba(13,79,141,.18))}
+.hdr .ttl{min-width:0;flex:1}
+.hdr h1{margin:0;font-size:1.45rem;font-weight:800;color:#0d4f8d;letter-spacing:.01em;line-height:1.15}
+.hdr .sub{margin:.3rem 0 0;color:#5a7a99;font-size:.85rem;line-height:1.3}
+.tabs{display:flex;gap:.1rem;border-bottom:2px solid rgba(13,79,141,.12);margin:.2rem 0 1rem;position:sticky;top:0;background:rgba(240,244,248,.94);backdrop-filter:blur(8px);z-index:10}
+.tabs button{flex:1;background:transparent;color:#5a7a99;border:0;border-radius:0;border-bottom:2.5px solid transparent;margin:0 0 -2px 0;padding:.7rem .3rem;font-size:.92rem;font-weight:600;cursor:pointer;transition:color .15s,border-color .15s}
+.tabs button:hover{color:#1565c0;background:transparent}
+.tabs button.active{color:#1565c0;border-bottom-color:#1565c0}
+.panel{text-align:left}
+.card{background:rgba(255,255,255,.7);backdrop-filter:blur(6px);border:1px solid rgba(13,79,141,.08);border-radius:14px;padding:.8rem .95rem;margin:0 0 .7rem;box-shadow:0 1px 3px rgba(13,79,141,.04)}
+.card h2{margin:0 0 .55rem;font-size:.95rem;color:#0d4f8d;font-weight:700}
+.kv{display:flex;justify-content:space-between;align-items:baseline;padding:.3rem 0;border-bottom:1px solid rgba(13,79,141,.06);font-size:.9rem}
+.kv:last-child{border:0}
+.kv .k{color:#5a7a99}
+.kv .v{font-weight:500;color:#0d4f8d;text-align:right;word-break:break-all}
+.big{font-size:1.5rem;font-weight:700;color:#1565c0}
+.btnrow{display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0}
+.btnrow .lbl{flex:0 0 100%;color:#5a7a99;font-size:.85rem;margin-bottom:.15rem}
+button,.btn{font:inherit;padding:.55rem .95rem;border-radius:9px;border:1.5px solid #c5d3e0;background:#fff;color:#0d4f8d;cursor:pointer;font-size:.9rem;transition:background .15s,border-color .15s,color .15s,box-shadow .1s}
+button:hover{border-color:#1e88e5;color:#1565c0}
+button:active{transform:translateY(1px)}
+button.primary{background:#1e88e5;border-color:#1e88e5;color:#fff}
+button.primary:hover{background:#1565c0;border-color:#1565c0;color:#fff}
+button.on{background:#0d4f8d;border-color:#0d4f8d;color:#fff;box-shadow:inset 0 2px 5px rgba(0,0,0,.18)}
+button.on:hover{background:#0d4f8d;color:#fff}
+button.danger{background:#fff;color:#d33;border-color:#d33}
+button.danger:hover{background:#d33;color:#fff}
+button:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+button.primary:disabled{background:#9ec7ec;border-color:#9ec7ec;color:#fff}
+input[type=number],input[type=text],input[type=password],select{font:inherit;padding:.46rem .6rem;border:1.5px solid #c5d3e0;border-radius:8px;color:#0d4f8d;background:#fff;font-size:.95rem}
+input[type=number]{width:4.5rem;text-align:center}
+input[type=text],input[type=password]{width:100%}
+input[type=file]{font-size:.85rem;color:#0d4f8d}
+select{min-width:8rem;cursor:pointer}
+.selrow{display:flex;align-items:center;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid rgba(13,79,141,.06);gap:.6rem}
+.selrow:last-child{border:0}
+.sel-lbl{color:#5a7a99;font-size:.9rem;flex:1}
+.swrow{display:flex;align-items:center;gap:.4rem;padding:.55rem 0;border-bottom:1px solid rgba(13,79,141,.06)}
+.swrow:last-child{border:0}
+.sw-lbl{color:#0d4f8d;font-size:.92rem;flex:1;font-weight:500}
+.toggle{position:relative;width:50px;height:28px;background:#c5d3e0;border-radius:14px;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle::after{content:'';position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.toggle.on{background:#1e88e5}
+.toggle.on::after{left:25px}
+.code{font:bold 1.35rem/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;padding:.65rem 1.1rem;background:#fff;border:2px solid #1565c0;color:#0d4f8d;border-radius:12px;display:inline-block;margin:.5rem 0;user-select:all}
+.qr-wrap{text-align:center;margin:.6rem 0 .4rem}
+.qr-wrap svg{max-width:260px;width:65vw;height:auto;background:#fff;padding:8px;border-radius:10px}
+.ap-item{padding:.5rem .65rem;border-bottom:1px solid rgba(13,79,141,.06);display:flex;justify-content:space-between;cursor:pointer;font-size:.9rem}
+.ap-item:last-child{border:0}
+.ap-item:hover{background:rgba(30,136,229,.07)}
+.ap-item .r{color:#5a7a99;font-size:.85rem}
+label{display:block;color:#5a7a99;font-size:.85rem;margin:.6rem 0 .25rem}
+.pill{display:inline-block;padding:.18rem .65rem;background:#1e88e5;color:#fff;border-radius:99px;font-size:.78rem;font-weight:500;vertical-align:middle}
+.pill.off{background:#9ca8b5}
+.pill.warn{background:#ef6c00}
+a{color:#1565c0;text-decoration:none}
+a:hover{text-decoration:underline}
+@media (max-width:380px){.hdr .logo{width:78px;height:78px}
+.hdr h1{font-size:1.25rem}
+}
+
+/* 以下為示範頁專用 */
+[hidden]{display:none!important}
+html{scrollbar-width:thin}
+@media (max-width:380px){.hdr{gap:.7rem}.hdr .logo{width:66px;height:66px}.hdr h1{font-size:1.15rem}}
+#bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;background:#0d4f8d;color:#fff;font-size:.85rem;padding:.5rem .9rem}
+#bar a{color:#fff;text-decoration:underline}
+#bar select{min-width:0;padding:.2rem .4rem;font-size:.85rem}
+.demo-tip{display:inline-block;background:#fff7e0;color:#8a5a00;border:1px solid #f3d27a;border-radius:8px;padding:.3rem .6rem;font-size:.82rem;margin:.2rem 0}
+.qr-wrap svg{cursor:pointer}
+#mask{position:fixed;inset:0;background:rgba(13,40,70,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:1.2rem}
+#mask .box{background:#fff;border-radius:14px;padding:1.1rem;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#mask p{margin:0 0 .9rem;white-space:pre-line;font-size:.95rem;line-height:1.55}
+#mask .act{display:flex;gap:.5rem;justify-content:flex-end}
+    </style>
+</head>
+
+<body>
+    <div id="bar" hidden>
+        <span>示範畫面，不會控制真實冷氣</span>
+        <select id="bar-brand" aria-label="選擇廠牌"></select>
+        <a href="mt.html#demo">回 MT 版說明書</a>
+    </div>
+    <div class="wrap" id="app"></div>
+    <div id="mask" hidden role="dialog" aria-modal="true"><div class="box"><p id="mask-msg"></p><div class="act" id="mask-act"></div></div></div>
+
+<!-- ================= 各廠牌畫面（取自韌體） ================= -->
+<!-- 國際 -->
+<template id="b-pa-status">
+<div class="card"><h2>冷氣狀態</h2><div class="kv"><span class="k">模式</span><span class="v"><span id="s-mode-pill" class="pill off">讀取中</span></span></div><div class="kv"><span class="k">設定溫度</span><span class="v big" id="s-target">-</span></div><div class="kv"><span class="k">室內溫度</span><span class="v" id="s-indoor">-</span></div><div class="kv"><span class="k">室外溫度</span><span class="v" id="s-outdoor">-</span></div><div class="kv"><span class="k">風速</span><span class="v" id="s-fan">-</span></div><div class="kv"><span class="k">即時耗電</span><span class="v" id="s-watt">-</span></div><div class="kv"><span class="k">累計耗電量</span><span class="v" id="s-energy">-</span></div><div class="kv"><span class="k">清潔濾網</span><span class="v" id="s-filter">-</span></div><div class="kv" id="r-rh" hidden><span class="k">室內濕度</span><span class="v" id="s-rh">-</span></div><div class="kv" id="r-volt" hidden><span class="k">室外機電壓</span><span class="v" id="s-volt">-</span></div><div class="kv" id="r-kwhin" hidden><span class="k">室內機耗電</span><span class="v" id="s-kwhin">-</span></div><div class="kv" id="r-kwhout" hidden><span class="k">室外機耗電</span><span class="v" id="s-kwhout">-</span></div><div class="kv" id="r-kwhm" hidden><span class="k">本月耗電</span><span class="v" id="s-kwhm">-</span></div><div class="kv" id="r-mainth" hidden><span class="k">保養累計運轉</span><span class="v" id="s-mainth">-</span></div><div class="kv" id="r-filterh" hidden><span class="k">濾網累計運轉</span><span class="v" id="s-filterh">-</span></div></div></template>
+<template id="b-pa-ctrl"><div class="panel" id="p-ctrl" hidden>
+<div class="card"><h2>模式</h2><div class="btnrow"><button data-mode="-1" onclick="s('power',0)">關機</button><button data-mode="0" onclick="s('mode',0)">冷氣</button><button data-mode="4" onclick="s('mode',4)">暖氣</button><button data-mode="1" onclick="s('mode',1)">除濕</button><button data-mode="2" onclick="s('mode',2)">送風</button><button data-mode="3" onclick="s('mode',3)">自動</button></div></div>
+<div class="card"><h2>風速</h2><div class="btnrow"><button data-fan="0" onclick="s('fan',0)">自動</button><button data-fan="1" onclick="s('fan',1)">靜音</button><button data-fan="2" onclick="s('fan',2)">弱</button><button data-fan="3" onclick="s('fan',3)">中</button><button data-fan="4" onclick="s('fan',4)">強</button><button data-fan="5" onclick="s('fan',5)">最強</button></div></div>
+<div class="card"><h2>溫度</h2><div class="btnrow" style="align-items:center"><input type="number" id="t" min="16" max="30" value="26"/><span style="color:#5a7a99">&deg;C</span><button class="primary" onclick="s('temp',document.getElementById('t').value)">設定</button></div></div>
+<div class="card"><h2>葉片與動向感應</h2><div class="selrow"><label class="sel-lbl">上下擺動位置</label><select id="sel-vlevel" onchange="s('vlevel',this.value)"><option value="0">自動擺動</option><option value="1">上</option><option value="2">中上</option><option value="3">中</option><option value="4">中下</option><option value="5">下</option></select></div><div class="selrow"><label class="sel-lbl">左右擺動位置（左葉片｜右葉片）</label><select id="sel-hlevel" onchange="s('hlevel',this.value)"><option value="0">自動擺動</option><option value="1">中｜中</option><option value="2">右｜左</option><option value="3">左｜右</option><option value="4">左｜左</option><option value="5">左｜中</option><option value="6">中｜右</option><option value="7">右｜右</option></select></div><div class="selrow"><label class="sel-lbl">動向感應</label><select id="sel-activity" onchange="s('activity',this.value)"><option value="0">關閉</option><option value="1">對人</option><option value="2">不對人</option><option value="3">自動</option></select></div></div>
+<div class="card"><h2>功能切換</h2><div class="swrow"><span class="sw-lbl">蜂鳴器</span><div class="toggle" data-sw="beeper" onclick="toggleSw(this)"></div></div><div class="swrow"><span class="sw-lbl">econavi</span><div class="toggle" data-sw="econavi" onclick="toggleSw(this)"></div></div><div class="swrow"><span class="sw-lbl">nanoeX</span><div class="toggle" data-sw="nanoex" onclick="toggleSw(this)"></div></div><div class="swrow" id="r-molddry" hidden><span class="sw-lbl">乾燥防霉（機器內建）</span><div class="toggle" data-sw="mold_dry" onclick="toggleSw(this)"></div></div><div class="swrow" id="r-moldwatch" hidden><span class="sw-lbl">監測防霉（機器內建）</span><div class="toggle" data-sw="mold_watch" onclick="toggleSw(this)"></div></div><div class="swrow" id="r-voice" hidden><span class="sw-lbl">語音控制</span><div class="toggle" data-sw="voice" onclick="toggleSw(this)"></div></div></div>
+<div class="card"><h2>防霉乾燥</h2><div class="swrow"><span class="sw-lbl">關機後自動送風防霉<br><small style="color:#8595a8;font-weight:400">冷氣運轉滿 10 分鐘，關機後才會啟動</small></span><div class="toggle" data-sw="mildew_en" onclick="toggleSw(this)"></div></div><div class="selrow"><label class="sel-lbl">送風時間（分鐘）</label><div style="display:flex;gap:.35rem;align-items:center"><input type="number" id="mw-min" min="1" max="180" value="40"/><button class="primary" onclick="s('mildew_min',document.getElementById('mw-min').value)">設定</button></div></div><div class="kv"><span class="k">防霉狀態</span><span class="v" id="mw-status">-</span></div><div class="btnrow" id="mw-cancel" hidden><button class="danger" onclick="s('mildew_cancel',1)">停止防霉送風</button></div></div>
+<div class="card"><h2>動作</h2><div class="btnrow"><button onclick="confirmAct('清除清潔濾網通知？','/api/set?filter_clr=1','GET')">清除清潔濾網通知</button><button onclick="confirmAct('將累計耗電量歸零？','/api/set?energy_rst=1','GET')">重設耗電量</button></div></div></div></template>
+<script type="text/plain" id="b-pa-js">
+const MODE_ZH=['冷氣','除濕','送風','自動','暖氣'];const FAN_ZH=['自動','靜音','弱','中','強','最強'];
+function brandRender(a,valid,set){let pp=document.getElementById('s-mode-pill');if(pp){let t=a.power?(MODE_ZH[a.mode]||'-'):'已關機';pp.textContent=valid?t:'讀取中';pp.className=(valid&&a.power)?'pill':'pill off';}if(a.target_c!==undefined) set('s-target',a.target_c.toFixed(0)+' °C');let ti=document.getElementById('t');if(ti&&a.target_c!==undefined&&document.activeElement!==ti) ti.value=a.target_c.toFixed(0);if(a.indoor_c!==undefined) set('s-indoor',a.indoor_c.toFixed(0)+' °C');if(a.outdoor_c!==undefined) set('s-outdoor',a.outdoor_c.toFixed(0)+' °C');set('s-fan',FAN_ZH[a.fan]||'-');if(a.watt!==undefined) set('s-watt',a.watt+' W');if(a.energy_kwh!==undefined) set('s-energy',a.energy_kwh.toFixed(1)+' kWh');let fp=document.getElementById('s-filter');if(fp){fp.textContent=a.filter_notify?'⚠ 需要清潔':'正常';fp.style.color=a.filter_notify?'#d33':'#0d4f8d'}document.querySelectorAll('[data-mode]').forEach(b=>{let m=+b.dataset.mode;let on=valid&&(m===-1?!a.power:(a.power&&m===a.mode));b.classList.toggle('on',on)});document.querySelectorAll('[data-fan]').forEach(b=>b.classList.toggle('on',+b.dataset.fan===a.fan&&a.power&&valid));let sv=document.getElementById('sel-vlevel');if(sv&&a.vlevel!==undefined&&document.activeElement!==sv) sv.value=a.vlevel;let sh=document.getElementById('sel-hlevel');if(sh&&a.hlevel!==undefined&&document.activeElement!==sh) sh.value=a.hlevel;let sa=document.getElementById('sel-activity');if(sa&&a.activity!==undefined&&document.activeElement!==sa) sa.value=a.activity;document.querySelectorAll('.toggle[data-sw]').forEach(t=>{t.classList.toggle('on',!!a[t.dataset.sw])});
+function kvRow(r,s,v,u){let e=document.getElementById(r);if(!e)return;e.hidden=(v===undefined);if(v!==undefined)set(s,v+u);}kvRow('r-rh','s-rh',a.rh,' %');kvRow('r-volt','s-volt',a.volt,' V');kvRow('r-kwhin','s-kwhin',a.kwh_in,' kWh');kvRow('r-kwhout','s-kwhout',a.kwh_out,' kWh');kvRow('r-kwhm','s-kwhm',a.kwh_month,' kWh');kvRow('r-mainth','s-mainth',a.maint_h,' 時');kvRow('r-filterh','s-filterh',a.filter_h,' 時');[['r-molddry','mold_dry'],['r-moldwatch','mold_watch'],['r-voice','voice']].forEach(x=>{let e=document.getElementById(x[0]);if(e)e.hidden=(a[x[1]]===undefined)});let mi=document.getElementById('mw-min');if(mi&&a.mildew_min!==undefined&&document.activeElement!==mi) mi.value=a.mildew_min;let ms=document.getElementById('mw-status');if(ms){let r=a.mildew_run,l=a.mildew_left||0;let mmss=Math.floor(l/60)+':'+('0'+l%60).slice(-2);ms.textContent=!a.mildew_en?'已停用':(r===2?'送風防霉中，剩 '+mmss:(r===1?'關機偵測到，'+l+' 秒後開始送風':(r===3?'送風結束，關機確認中':(r===4?'關機失敗，請按停止重試或檢查機器':'待機'))));ms.style.color=r===4?'#c62828':(r?'#1a7f37':'#0d4f8d')}let mc=document.getElementById('mw-cancel');if(mc)mc.hidden=!(a.mildew_run===1||a.mildew_run===2||a.mildew_run===4);}
+function brandSet(k,n){if(k==='power'){cur.ac.power=!!n}else if(k==='mode'){cur.ac.mode=n;cur.ac.power=true}else if(k==='fan'){cur.ac.fan=n}else if(k==='temp'){cur.ac.target_c=n}else if(k==='vlevel'){cur.ac.vlevel=n}else if(k==='hlevel'){cur.ac.hlevel=n}else if(k==='activity'){cur.ac.activity=n}else if(k==='beeper'||k==='econavi'||k==='nanoex'||k==='mold_dry'||k==='mold_watch'||k==='voice'){cur.ac[k]=!!n}else if(k==='mildew_en'){cur.ac.mildew_en=!!n}else if(k==='mildew_min'){cur.ac.mildew_min=n}else if(k==='mildew_cancel'){cur.ac.mildew_run=0;cur.ac.mildew_left=0}}
+</script>
+
+<!-- 日立 -->
+<template id="b-ht-status">
+<div class="card"><h2>冷氣狀態</h2><div class="kv"><span class="k">模式</span><span class="v"><span id="s-mode-pill" class="pill off">讀取中</span></span></div><div class="kv"><span class="k">設定溫度</span><span class="v big" id="s-target">-</span></div><div class="kv"><span class="k">室內溫度</span><span class="v" id="s-indoor">-</span></div><div class="kv"><span class="k">室外溫度</span><span class="v" id="s-outdoor">-</span></div><div class="kv"><span class="k">風速</span><span class="v" id="s-fan">-</span></div><div class="kv"><span class="k">即時耗電</span><span class="v" id="s-watt">-</span></div><div class="kv"><span class="k">累計耗電量</span><span class="v" id="s-energy">-</span></div><div class="kv"><span class="k">清潔濾網</span><span class="v" id="s-filter">-</span></div></div></template>
+<template id="b-ht-ctrl"><div class="panel" id="p-ctrl" hidden>
+<div class="card"><h2>模式</h2><div class="btnrow"><button data-mode="-1" onclick="s('power',0)">關機</button><button data-mode="0" onclick="s('mode',0)">冷氣</button><button data-mode="4" onclick="s('mode',4)">暖氣</button><button data-mode="1" onclick="s('mode',1)">除濕</button><button data-mode="2" onclick="s('mode',2)">送風</button><button data-mode="3" onclick="s('mode',3)">自動</button></div></div>
+<div class="card"><h2>風速</h2><div class="btnrow"><button data-fan="0" onclick="s('fan',0)">自動</button><button data-fan="1" onclick="s('fan',1)">靜</button><button data-fan="2" onclick="s('fan',2)">弱</button><button data-fan="3" onclick="s('fan',3)">中</button><button data-fan="4" onclick="s('fan',4)">強</button></div></div>
+<div class="card"><h2>溫度</h2><div class="btnrow" style="align-items:center"><input type="number" id="t" min="16" max="30" value="26"/><span style="color:#5a7a99">&deg;C</span><button class="primary" onclick="s('temp',document.getElementById('t').value)">設定</button></div></div>
+<div class="card"><h2>防霉乾燥</h2><div class="swrow"><span class="sw-lbl">關機後自動送風防霉<br><small style="color:#8595a8;font-weight:400">冷氣運轉滿 10 分鐘，關機後才會啟動</small></span><div class="toggle" data-sw="mildew_en" onclick="toggleSw(this)"></div></div><div class="selrow"><label class="sel-lbl">送風時間（分鐘）</label><div style="display:flex;gap:.35rem;align-items:center"><input type="number" id="mw-min" min="1" max="180" value="40"/><button class="primary" onclick="s('mildew_min',document.getElementById('mw-min').value)">設定</button></div></div><div class="kv"><span class="k">防霉狀態</span><span class="v" id="mw-status">-</span></div><div class="btnrow" id="mw-cancel" hidden><button class="danger" onclick="s('mildew_cancel',1)">停止防霉送風</button></div></div>
+<div class="card"><h2>葉片擺動</h2><div class="selrow"><label class="sel-lbl">水平擺動位置</label><select id="sel-hlevel" onchange="s('hlevel',this.value)"><option value="0">&#x2194; 自動擺動</option><option value="1">&#x2192; 右</option><option value="2">&#x2198; 右下</option><option value="3">&#x2193;&#x2193; 中</option><option value="4">&#x2199; 左下</option><option value="5">&#x2190; 左</option></select></div></div>
+<div class="card"><h2>功能切換</h2><div class="swrow"><span class="sw-lbl">蜂鳴器</span><div class="toggle" data-sw="beeper" onclick="toggleSw(this)"></div></div><div class="swrow"><span class="sw-lbl">上下擺動</span><div class="toggle" data-sw="swing_v" onclick="toggleSw(this)"></div></div><div class="swrow"><span class="sw-lbl">左右擺動</span><div class="toggle" data-sw="swing_h" onclick="toggleSw(this)"></div></div><div class="swrow"><span class="sw-lbl">防霉</span><div class="toggle" data-sw="mildew" onclick="toggleSw(this)"></div></div><div class="swrow"><span class="sw-lbl">凍洗</span><div class="toggle" data-sw="frost_wash" onclick="toggleSw(this)"></div></div></div>
+<div class="card"><h2>動作</h2><div class="btnrow"><button onclick="confirmAct('清除清潔濾網通知？','/api/set?filter_clr=1','GET')">清除濾網通知</button><button onclick="confirmAct('將累計耗電量歸零？','/api/set?energy_rst=1','GET')">重設耗電量</button></div></div></div></template>
+<script type="text/plain" id="b-ht-js">
+const MODE_ZH=['冷氣','除濕','送風','自動','暖氣'];const FAN_ZH=['自動','靜音','弱','中','強'];
+function brandRender(a,valid,set){let pp=document.getElementById('s-mode-pill');if(pp){let t=a.power?(MODE_ZH[a.mode]||'-'):'已關機';pp.textContent=valid?t:'讀取中';pp.className=(valid&&a.power)?'pill':'pill off';}if(a.target_c!==undefined) set('s-target',a.target_c.toFixed(0)+' °C');let ti=document.getElementById('t');if(ti&&a.target_c!==undefined&&document.activeElement!==ti) ti.value=a.target_c.toFixed(0);if(a.indoor_c!==undefined) set('s-indoor',a.indoor_c.toFixed(0)+' °C');if(a.outdoor_c!==undefined) set('s-outdoor',a.outdoor_c.toFixed(0)+' °C');set('s-fan',FAN_ZH[a.fan]||'-');if(a.watt!==undefined) set('s-watt',a.watt+' W');if(a.energy_kwh!==undefined) set('s-energy',a.energy_kwh.toFixed(1)+' kWh');let fp=document.getElementById('s-filter');if(fp){fp.textContent=a.filter_notify?'⚠ 需要清潔':'正常';fp.style.color=a.filter_notify?'#d33':'#0d4f8d'}document.querySelectorAll('[data-mode]').forEach(b=>{let m=+b.dataset.mode;let on=valid&&(m===-1?!a.power:(a.power&&m===a.mode));b.classList.toggle('on',on)});document.querySelectorAll('[data-fan]').forEach(b=>b.classList.toggle('on',+b.dataset.fan===a.fan&&a.power&&valid));let sh=document.getElementById('sel-hlevel');if(sh&&a.hlevel!==undefined&&document.activeElement!==sh) sh.value=a.hlevel;document.querySelectorAll('.toggle[data-sw]').forEach(t=>{t.classList.toggle('on',!!a[t.dataset.sw])});let mi=document.getElementById('mw-min');if(mi&&a.mildew_min!==undefined&&document.activeElement!==mi) mi.value=a.mildew_min;let ms=document.getElementById('mw-status');if(ms){let r=a.mildew_run,l=a.mildew_left||0;let mmss=Math.floor(l/60)+':'+('0'+l%60).slice(-2);ms.textContent=!a.mildew_en?'已停用':(r===2?'送風防霉中，剩 '+mmss:(r===1?'關機偵測到，'+l+' 秒後開始送風':(r===3?'送風結束，關機確認中':(r===4?'關機失敗，請按停止重試或檢查機器':'待機'))));ms.style.color=r===4?'#c62828':(r?'#1a7f37':'#0d4f8d')}let mc=document.getElementById('mw-cancel');if(mc)mc.hidden=!(a.mildew_run===1||a.mildew_run===2||a.mildew_run===4);}
+function brandSet(k,n){if(k==='power'){cur.ac.power=!!n}else if(k==='mode'){cur.ac.mode=n;cur.ac.power=true}else if(k==='fan'){cur.ac.fan=n}else if(k==='temp'){cur.ac.target_c=n}else if(k==='hlevel'){cur.ac.hlevel=n}else if(k==='beeper'||k==='swing_v'||k==='swing_h'||k==='mildew'||k==='frost_wash'){cur.ac[k]=!!n}else if(k==='mildew_en'){cur.ac.mildew_en=!!n}else if(k==='mildew_min'){cur.ac.mildew_min=n}else if(k==='mildew_cancel'){cur.ac.mildew_run=0;cur.ac.mildew_left=0}}
+</script>
+
+<!-- 日立舊款 -->
+<template id="b-htv2-status">
+<div class="card"><h2>冷氣狀態</h2><div class="kv"><span class="k">模式</span><span class="v"><span id="s-mode-pill" class="pill off">讀取中</span></span></div><div class="kv"><span class="k">設定溫度</span><span class="v big" id="s-target">-</span></div><div class="kv"><span class="k">室內溫度</span><span class="v" id="s-indoor">-</span></div><div class="kv"><span class="k">風速</span><span class="v" id="s-fan">-</span></div><div class="kv"><span class="k">錯誤碼</span><span class="v" id="s-err">-</span></div></div></template>
+<template id="b-htv2-ctrl"><div class="panel" id="p-ctrl" hidden>
+<div class="card"><h2>模式</h2><div class="btnrow"><button data-mode="-1" onclick="s('power',0)">關機</button><button data-mode="0" onclick="s('mode',0)">冷氣</button><button data-mode="4" onclick="s('mode',4)">暖氣</button><button data-mode="1" onclick="s('mode',1)">除濕</button><button data-mode="2" onclick="s('mode',2)">送風</button><button data-mode="3" onclick="s('mode',3)">自動</button></div></div>
+<div class="card"><h2>風速</h2><div class="btnrow"><button data-fan="0" onclick="s('fan',0)">自動</button><button data-fan="1" onclick="s('fan',1)">靜</button><button data-fan="2" onclick="s('fan',2)">弱</button><button data-fan="3" onclick="s('fan',3)">中</button><button data-fan="4" onclick="s('fan',4)">強</button></div></div>
+<div class="card"><h2>溫度</h2><div class="btnrow" style="align-items:center"><input type="number" id="t" min="16" max="30" value="26"/><span style="color:#5a7a99">&deg;C</span><button class="primary" onclick="s('temp',document.getElementById('t').value)">設定</button></div></div>
+<div class="card"><h2>防霉乾燥</h2><div class="swrow"><span class="sw-lbl">關機後自動送風防霉<br><small style="color:#8595a8;font-weight:400">冷氣運轉滿 10 分鐘，關機後才會啟動</small></span><div class="toggle" data-sw="mildew_en" onclick="toggleSw(this)"></div></div><div class="selrow"><label class="sel-lbl">送風時間（分鐘）</label><div style="display:flex;gap:.35rem;align-items:center"><input type="number" id="mw-min" min="1" max="180" value="40"/><button class="primary" onclick="s('mildew_min',document.getElementById('mw-min').value)">設定</button></div></div><div class="kv"><span class="k">防霉狀態</span><span class="v" id="mw-status">-</span></div><div class="btnrow" id="mw-cancel" hidden><button class="danger" onclick="s('mildew_cancel',1)">停止防霉送風</button></div></div>
+<div class="card"><h2>葉片擺動</h2><div class="selrow"><label class="sel-lbl">水平擺動位置</label><select id="sel-hlevel" onchange="s('hlevel',this.value)"><option value="0">&#x2194; 自動擺動</option><option value="1">&#x2192; 右</option><option value="2">&#x2198; 右下</option><option value="3">&#x2193;&#x2193; 中</option><option value="4">&#x2199; 左下</option><option value="5">&#x2190; 左</option></select></div></div>
+<div class="card"><h2>功能切換</h2><div class="swrow"><span class="sw-lbl">蜂鳴器</span><div class="toggle" data-sw="beeper" onclick="toggleSw(this)"></div></div><div class="swrow"><span class="sw-lbl">上下擺動</span><div class="toggle" data-sw="swing_v" onclick="toggleSw(this)"></div></div><div class="swrow"><span class="sw-lbl">左右擺動</span><div class="toggle" data-sw="swing_h" onclick="toggleSw(this)"></div></div></div></div></template>
+<script type="text/plain" id="b-htv2-js">
+const MODE_ZH=['冷氣','除濕','送風','自動','暖氣'];const FAN_ZH=['自動','靜音','弱','中','強'];
+function brandRender(a,valid,set){let pp=document.getElementById('s-mode-pill');if(pp){let t=a.power?(MODE_ZH[a.mode]||'-'):'已關機';pp.textContent=valid?t:'讀取中';pp.className=(valid&&a.power)?'pill':'pill off';}if(a.target_c!==undefined) set('s-target',a.target_c.toFixed(0)+' °C');let ti=document.getElementById('t');if(ti&&a.target_c!==undefined&&document.activeElement!==ti) ti.value=a.target_c.toFixed(0);if(a.indoor_c!==undefined) set('s-indoor',a.indoor_c.toFixed(0)+' °C');set('s-fan',FAN_ZH[a.fan]||'-');let ep=document.getElementById('s-err');if(ep&&a.error_code!==undefined){let ec=a.error_code,nr=(ec===65535);ep.textContent=nr?'-':(ec?('⚠ '+ec):'正常');ep.style.color=(ec&&!nr)?'#d33':'#0d4f8d'}document.querySelectorAll('[data-mode]').forEach(b=>{let m=+b.dataset.mode;let on=valid&&(m===-1?!a.power:(a.power&&m===a.mode));b.classList.toggle('on',on)});document.querySelectorAll('[data-fan]').forEach(b=>b.classList.toggle('on',+b.dataset.fan===a.fan&&a.power&&valid));let sh=document.getElementById('sel-hlevel');if(sh&&a.hlevel!==undefined&&document.activeElement!==sh) sh.value=a.hlevel;document.querySelectorAll('.toggle[data-sw]').forEach(t=>{t.classList.toggle('on',!!a[t.dataset.sw])});let mi=document.getElementById('mw-min');if(mi&&a.mildew_min!==undefined&&document.activeElement!==mi) mi.value=a.mildew_min;let ms=document.getElementById('mw-status');if(ms){let r=a.mildew_run,l=a.mildew_left||0;let mmss=Math.floor(l/60)+':'+('0'+l%60).slice(-2);ms.textContent=!a.mildew_en?'已停用':(r===2?'送風防霉中，剩 '+mmss:(r===1?'關機偵測到，'+l+' 秒後開始送風':(r===3?'送風結束，關機確認中':(r===4?'關機失敗，請按停止重試或檢查機器':'待機'))));ms.style.color=r===4?'#c62828':(r?'#1a7f37':'#0d4f8d')}let mc=document.getElementById('mw-cancel');if(mc)mc.hidden=!(a.mildew_run===1||a.mildew_run===2||a.mildew_run===4);}
+function brandSet(k,n){if(k==='power'){cur.ac.power=!!n}else if(k==='mode'){cur.ac.mode=n;cur.ac.power=true}else if(k==='fan'){cur.ac.fan=n}else if(k==='temp'){cur.ac.target_c=n}else if(k==='hlevel'){cur.ac.hlevel=n;cur.ac.swing_h=(+n===0)}else if(k==='swing_h'){cur.ac.swing_h=!!n;cur.ac.hlevel=n?0:3}else if(k==='beeper'||k==='swing_v'){cur.ac[k]=!!n}else if(k==='mildew_en'){cur.ac.mildew_en=!!n}else if(k==='mildew_min'){cur.ac.mildew_min=n}else if(k==='mildew_cancel'){cur.ac.mildew_run=0;cur.ac.mildew_left=0}}
+</script>
+
+<!-- 大金 -->
+<template id="b-dk-status">
+<div class="card"><h2>冷氣狀態</h2><div class="kv"><span class="k">模式</span><span class="v"><span id="s-mode-pill" class="pill off">讀取中</span></span></div><div class="kv"><span class="k">設定溫度</span><span class="v big" id="s-target">-</span></div><div class="kv"><span class="k">室內溫度</span><span class="v" id="s-indoor">-</span></div><div class="kv"><span class="k">室外溫度</span><span class="v" id="s-outdoor">-</span></div><div class="kv"><span class="k">風速</span><span class="v" id="s-fan">-</span></div><div class="kv" id="row-coil" hidden><span class="k">線圈溫度</span><span class="v" id="s-coil">-</span></div><div class="kv" id="row-hz" hidden><span class="k">壓縮機頻率</span><span class="v" id="s-hz">-</span></div><div class="kv" id="row-rpm" hidden><span class="k">風扇轉速</span><span class="v" id="s-rpm">-</span></div><div class="kv" id="row-hum" hidden><span class="k">室內濕度</span><span class="v" id="s-hum">-</span></div><div class="kv" id="row-watt" hidden><span class="k">即時耗電</span><span class="v" id="s-watt">-</span></div><div class="kv" id="row-kwh" hidden><span class="k">累計耗電量</span><span class="v" id="s-kwh">-</span></div></div></template>
+<template id="b-dk-ctrl"><div class="panel" id="p-ctrl" hidden>
+<div class="card"><h2>模式</h2><div class="btnrow"><button data-mode="-1" onclick="s('power',0)">關機</button><button data-mode="0" onclick="s('mode',0)">冷氣</button><button data-mode="4" onclick="s('mode',4)">暖氣</button><button data-mode="3" onclick="s('mode',3)">自動</button><button data-mode="1" onclick="s('mode',1)">除濕</button><button data-mode="2" onclick="s('mode',2)">送風</button></div></div>
+<div class="card"><h2>風速</h2><div class="btnrow"><button data-fan="0" onclick="s('fan',0)">自動</button><button data-fan="1" onclick="s('fan',1)">靜音</button><button data-fan="2" onclick="s('fan',2)">1</button><button data-fan="3" onclick="s('fan',3)">2</button><button data-fan="4" onclick="s('fan',4)">3</button><button data-fan="5" onclick="s('fan',5)">4</button><button data-fan="6" onclick="s('fan',6)">5</button></div></div>
+<div class="card"><h2>溫度</h2><div class="btnrow" style="align-items:center"><input type="number" id="t" min="18" max="32" step="0.5" value="26"/><span style="color:#5a7a99">&deg;C</span><button class="primary" onclick="s('temp',document.getElementById('t').value)">設定</button></div></div>
+<div class="card"><h2>防霉乾燥</h2><div class="swrow"><span class="sw-lbl">關機後自動送風防霉<br><small style="color:#8595a8;font-weight:400">冷氣運轉滿 10 分鐘，關機後才會啟動</small></span><div class="toggle" data-sw="mildew_en" onclick="toggleSw(this)"></div></div><div class="selrow"><label class="sel-lbl">送風時間（分鐘）</label><div style="display:flex;gap:.35rem;align-items:center"><input type="number" id="mw-min" min="1" max="180" value="40"/><button class="primary" onclick="s('mildew_min',document.getElementById('mw-min').value)">設定</button></div></div><div class="kv"><span class="k">防霉狀態</span><span class="v" id="mw-status">-</span></div><div class="btnrow" id="mw-cancel" hidden><button class="danger" onclick="s('mildew_cancel',1)">停止防霉送風</button></div></div>
+<div class="card"><h2>葉片擺動</h2><div class="swrow"><span class="sw-lbl">上下擺動</span><div class="toggle" data-sw="swing_v" onclick="toggleSw(this)"></div></div><div class="swrow"><span class="sw-lbl">左右擺動</span><div class="toggle" data-sw="swing_h" onclick="toggleSw(this)"></div></div></div></div></template>
+<script type="text/plain" id="b-dk-js">
+const MODE_ZH=['冷氣','除濕','送風','自動','暖氣'];const FAN_ZH=['自動','靜音','1','2','3','4','5'];
+function brandRender(a,valid,set){let pp=document.getElementById('s-mode-pill');if(pp){let t=a.power?(MODE_ZH[a.mode]||'-'):'已關機';pp.textContent=valid?t:'讀取中';pp.className=(valid&&a.power)?'pill':'pill off';}if(a.target_c!==undefined) set('s-target',a.target_c.toFixed(1)+' °C');let ti=document.getElementById('t');if(ti&&a.target_c!==undefined&&document.activeElement!==ti) ti.value=a.target_c.toFixed(1);if(a.indoor_c!==undefined) set('s-indoor',a.indoor_c.toFixed(1)+' °C');if(a.outdoor_c!==undefined) set('s-outdoor',a.outdoor_c.toFixed(1)+' °C');let sx=a.s21x||0;let sr=(rid,bit,vid,txt)=>{let e=document.getElementById(rid);if(e)e.hidden=!(sx&bit);if(sx&bit)set(vid,txt)};sr('row-coil',1,'s-coil',(a.coil_c!==undefined?a.coil_c.toFixed(1):'-')+' °C');sr('row-rpm',2,'s-rpm',(a.fan_rpm!==undefined?a.fan_rpm:'-')+' RPM');sr('row-hz',4,'s-hz',(a.comp_hz!==undefined?a.comp_hz:'-')+' Hz');sr('row-hum',8,'s-hum',(a.humidity!==undefined?a.humidity.toFixed(0):'-')+' %');let su=a.s21xu||0;{let e=document.getElementById('row-kwh');if(e){e.hidden=!((sx|su)&16);if(sx&16)set('s-kwh',(a.energy_kwh!==undefined?a.energy_kwh.toFixed(1):'-')+' kWh');else if(su&16)set('s-kwh','不支援');}}{let e=document.getElementById('row-watt');if(e){e.hidden=!(su&16);if(su&16)set('s-watt','不支援');}}set('s-fan',FAN_ZH[a.fan]||'-');document.querySelectorAll('[data-mode]').forEach(b=>{let m=+b.dataset.mode;let on=valid&&(m===-1?!a.power:(a.power&&m===a.mode));b.classList.toggle('on',on)});document.querySelectorAll('[data-fan]').forEach(b=>b.classList.toggle('on',+b.dataset.fan===a.fan&&a.power&&valid));document.querySelectorAll('.toggle[data-sw]').forEach(t=>{t.classList.toggle('on',!!a[t.dataset.sw])});let mi=document.getElementById('mw-min');if(mi&&a.mildew_min!==undefined&&document.activeElement!==mi) mi.value=a.mildew_min;let ms=document.getElementById('mw-status');if(ms){let r=a.mildew_run,l=a.mildew_left||0;let mmss=Math.floor(l/60)+':'+('0'+l%60).slice(-2);ms.textContent=!a.mildew_en?'已停用':(r===2?'送風防霉中，剩 '+mmss:(r===1?'關機偵測到，'+l+' 秒後開始送風':(r===3?'送風結束，關機確認中':(r===4?'關機失敗，請按停止重試或檢查機器':'待機'))));ms.style.color=r===4?'#c62828':(r?'#1a7f37':'#0d4f8d')}let mc=document.getElementById('mw-cancel');if(mc)mc.hidden=!(a.mildew_run===1||a.mildew_run===2||a.mildew_run===4);}
+function brandSet(k,n){if(k==='power'){cur.ac.power=!!n}else if(k==='mode'){cur.ac.mode=n;cur.ac.power=true}else if(k==='fan'){cur.ac.fan=n}else if(k==='temp'){cur.ac.target_c=n}else if(k==='swing_v'||k==='swing_h'){cur.ac[k]=!!n}else if(k==='mildew_en'){cur.ac.mildew_en=!!n}else if(k==='mildew_min'){cur.ac.mildew_min=n}else if(k==='mildew_cancel'){cur.ac.mildew_run=0;cur.ac.mildew_left=0}}
+</script>
+
+<!-- 三菱電機 -->
+<template id="b-mt-status">
+<div class="card"><h2>冷氣狀態</h2><div class="kv"><span class="k">模式</span><span class="v"><span id="s-mode-pill" class="pill off">讀取中</span></span></div><div class="kv"><span class="k">設定溫度</span><span class="v big" id="s-target">-</span></div><div class="kv"><span class="k">室內溫度</span><span class="v" id="s-indoor">-</span></div><div class="kv"><span class="k">室外溫度</span><span class="v" id="s-outdoor">-</span></div><div class="kv"><span class="k">風速</span><span class="v" id="s-fan">-</span></div><div class="kv"><span class="k">壓縮機</span><span class="v" id="s-comp">-</span></div><div class="kv"><span class="k">即時耗電</span><span class="v" id="s-watt">-</span></div><div class="kv"><span class="k">累計耗電量</span><span class="v" id="s-energy">-</span></div><div class="kv"><span class="k">運轉時數</span><span class="v" id="s-runtime">-</span></div><div class="kv"><span class="k">運轉狀態</span><span class="v" id="s-submode">-</span></div><div class="kv"><span class="k">i-See</span><span class="v" id="s-isee">-</span></div></div></template>
+<template id="b-mt-ctrl"><div class="panel" id="p-ctrl" hidden>
+<div class="card"><h2>模式</h2><div class="btnrow"><button data-mode="-1" onclick="s('power',0)">關機</button><button data-mode="0" onclick="s('mode',0)">冷氣</button><button data-mode="4" onclick="s('mode',4)">暖氣</button><button data-mode="3" onclick="s('mode',3)">自動</button><button data-mode="1" onclick="s('mode',1)">除濕</button><button data-mode="2" onclick="s('mode',2)">送風</button></div></div>
+<div class="card"><h2>風速</h2><div class="btnrow"><button data-fan="0" onclick="s('fan',0)">自動</button><button data-fan="1" onclick="s('fan',1)">靜音</button><button data-fan="2" onclick="s('fan',2)">1</button><button data-fan="3" onclick="s('fan',3)">2</button><button data-fan="4" onclick="s('fan',4)">3</button><button data-fan="5" onclick="s('fan',5)">4</button></div></div>
+<div class="card"><h2>溫度</h2><div class="btnrow" style="align-items:center"><input type="number" id="t" min="16" max="31" step="0.5" value="26"/><span style="color:#5a7a99">&deg;C</span><button class="primary" onclick="s('temp',document.getElementById('t').value)">設定</button></div></div>
+<div class="card"><h2>防霉乾燥</h2><div class="swrow"><span class="sw-lbl">關機後自動送風防霉<br><small style="color:#8595a8;font-weight:400">冷氣運轉滿 10 分鐘，關機後才會啟動</small></span><div class="toggle" data-sw="mildew_en" onclick="toggleSw(this)"></div></div><div class="selrow"><label class="sel-lbl">送風時間（分鐘）</label><div style="display:flex;gap:.35rem;align-items:center"><input type="number" id="mw-min" min="1" max="180" value="40"/><button class="primary" onclick="s('mildew_min',document.getElementById('mw-min').value)">設定</button></div></div><div class="kv"><span class="k">防霉狀態</span><span class="v" id="mw-status">-</span></div><div class="btnrow" id="mw-cancel" hidden><button class="danger" onclick="s('mildew_cancel',1)">停止防霉送風</button></div></div>
+<div class="card"><h2>葉片</h2><div class="selrow"><label class="sel-lbl">上下風向</label><select id="sel-vlevel" onchange="s('vlevel',this.value)"><option value="0">自動</option><option value="1">最上</option><option value="2">上</option><option value="3">中</option><option value="4">下</option><option value="5">最下</option><option value="6">擺動</option></select></div><div class="selrow"><label class="sel-lbl">左右風向</label><select id="sel-hlevel" onchange="s('hlevel',this.value)"><option value="0">最左</option><option value="1">左</option><option value="2">中</option><option value="3">右</option><option value="4">最右</option><option value="5">雙向</option><option value="6">擺動</option></select></div></div></div></template>
+<script type="text/plain" id="b-mt-js">
+const MODE_ZH=['冷氣','除濕','送風','自動','暖氣'];const FAN_ZH=['自動','靜音','1','2','3','4'];const SUBMODE_ZH=['正常','除霜','預熱','待機'];
+function brandRender(a,valid,set){let pp=document.getElementById('s-mode-pill');if(pp){let t=a.power?(MODE_ZH[a.mode]||'-'):'已關機';pp.textContent=valid?t:'讀取中';pp.className=(valid&&a.power)?'pill':'pill off';}if(a.target_c!==undefined) set('s-target',a.target_c.toFixed(1)+' °C');let ti=document.getElementById('t');if(ti&&a.target_c!==undefined&&document.activeElement!==ti) ti.value=a.target_c.toFixed(1);if(a.indoor_c!==undefined) set('s-indoor',a.indoor_c.toFixed(1)+' °C');if(a.outdoor_c!==undefined) set('s-outdoor',a.outdoor_c.toFixed(1)+' °C');set('s-fan',FAN_ZH[a.fan]||'-');if(a.comp_hz!==undefined) set('s-comp',a.operating?('運轉中 · '+a.comp_hz+' Hz'):'待機');if(a.watt_na) set('s-watt','不支援');else if(a.watt!==undefined) set('s-watt',a.watt+' W');if(a.energy_na) set('s-energy','不支援');else if(a.energy_kwh!==undefined) set('s-energy',a.energy_kwh.toFixed(1)+' kWh');if(a.runtime_h!==undefined) set('s-runtime',a.runtime_h.toFixed(1)+' h');let sm=document.getElementById('s-submode');if(sm&&a.sub_mode!==undefined){sm.textContent=SUBMODE_ZH[a.sub_mode]||'-';sm.style.color=a.sub_mode===1?'#1769aa':'#0d4f8d'}if(a.isee!==undefined) set('s-isee',a.isee?'感應中':'關');document.querySelectorAll('[data-mode]').forEach(b=>{let m=+b.dataset.mode;let on=valid&&(m===-1?!a.power:(a.power&&m===a.mode));b.classList.toggle('on',on)});document.querySelectorAll('[data-fan]').forEach(b=>b.classList.toggle('on',+b.dataset.fan===a.fan&&a.power&&valid));let sv=document.getElementById('sel-vlevel');if(sv&&a.vlevel!==undefined&&document.activeElement!==sv) sv.value=a.vlevel;let sh=document.getElementById('sel-hlevel');if(sh&&a.hlevel!==undefined&&document.activeElement!==sh) sh.value=a.hlevel;document.querySelectorAll('.toggle[data-sw]').forEach(t=>{t.classList.toggle('on',!!a[t.dataset.sw])});let mi=document.getElementById('mw-min');if(mi&&a.mildew_min!==undefined&&document.activeElement!==mi) mi.value=a.mildew_min;let ms=document.getElementById('mw-status');if(ms){let r=a.mildew_run,l=a.mildew_left||0;let mmss=Math.floor(l/60)+':'+('0'+l%60).slice(-2);ms.textContent=!a.mildew_en?'已停用':(r===2?'送風防霉中，剩 '+mmss:(r===1?'關機偵測到，'+l+' 秒後開始送風':(r===3?'送風結束，關機確認中':(r===4?'關機失敗，請按停止重試或檢查機器':'待機'))));ms.style.color=r===4?'#c62828':(r?'#1a7f37':'#0d4f8d')}let mc=document.getElementById('mw-cancel');if(mc)mc.hidden=!(a.mildew_run===1||a.mildew_run===2||a.mildew_run===4);}
+function brandSet(k,n){if(k==='power'){cur.ac.power=!!n}else if(k==='mode'){cur.ac.mode=n;cur.ac.power=true}else if(k==='fan'){cur.ac.fan=n}else if(k==='temp'){cur.ac.target_c=n}else if(k==='vlevel'){cur.ac.vlevel=n}else if(k==='hlevel'){cur.ac.hlevel=n}else if(k==='mildew_en'){cur.ac.mildew_en=!!n}else if(k==='mildew_min'){cur.ac.mildew_min=n}else if(k==='mildew_cancel'){cur.ac.mildew_run=0;cur.ac.mildew_left=0}}
+</script>
+
+<!-- 三菱重工 -->
+<template id="b-mhi-status">
+<div class="card"><h2>冷氣狀態</h2><div class="kv"><span class="k">模式</span><span class="v"><span id="s-mode-pill" class="pill off">讀取中</span></span></div><div class="kv"><span class="k">設定溫度</span><span class="v big" id="s-target">-</span></div><div class="kv"><span class="k">室內溫度</span><span class="v" id="s-indoor">-</span></div><div class="kv"><span class="k">室外溫度</span><span class="v" id="s-outdoor">-</span></div><div class="kv"><span class="k">風速</span><span class="v" id="s-fan">-</span></div><div class="kv"><span class="k">即時耗電</span><span class="v" id="s-watt">-</span></div><div class="kv"><span class="k">壓縮機電流</span><span class="v" id="s-current">-</span></div><div class="kv"><span class="k">累計耗電量</span><span class="v" id="s-energy">-</span></div><div class="kv"><span class="k">除霜</span><span class="v" id="s-defrost">-</span></div><div class="kv"><span class="k">SPI 線控</span><span class="v" id="s-mhi-link">-</span></div></div></template>
+<template id="b-mhi-ctrl"><div class="panel" id="p-ctrl" hidden>
+<div class="card"><h2>模式</h2><div class="btnrow"><button data-mode="-1" onclick="s('power',0)">關機</button><button data-mode="0" onclick="s('mode',0)">冷氣</button><button data-mode="4" onclick="s('mode',4)">暖氣</button><button data-mode="3" onclick="s('mode',3)">自動</button><button data-mode="1" onclick="s('mode',1)">除濕</button><button data-mode="2" onclick="s('mode',2)">送風</button></div></div>
+<div class="card"><h2>風速</h2><div class="btnrow"><button data-fan="0" onclick="s('fan',0)">自動</button><button data-fan="1" onclick="s('fan',1)">靜音</button><button data-fan="2" onclick="s('fan',2)">弱</button><button data-fan="3" onclick="s('fan',3)">中</button><button data-fan="4" onclick="s('fan',4)">強</button></div></div>
+<div class="card"><h2>溫度</h2><div class="btnrow" style="align-items:center"><input type="number" id="t" min="18" max="30" step="0.5" value="26"/><span style="color:#5a7a99">&deg;C</span><button class="primary" onclick="s('temp',document.getElementById('t').value)">設定</button></div></div>
+<div class="card"><h2>防霉乾燥</h2><div class="swrow"><span class="sw-lbl">關機後自動送風防霉<br><small style="color:#8595a8;font-weight:400">冷氣運轉滿 10 分鐘，關機後才會啟動</small></span><div class="toggle" data-sw="mildew_en" onclick="toggleSw(this)"></div></div><div class="selrow"><label class="sel-lbl">送風時間（分鐘）</label><div style="display:flex;gap:.35rem;align-items:center"><input type="number" id="mw-min" min="1" max="180" value="40"/><button class="primary" onclick="s('mildew_min',document.getElementById('mw-min').value)">設定</button></div></div><div class="kv"><span class="k">防霉狀態</span><span class="v" id="mw-status">-</span></div><div class="btnrow" id="mw-cancel" hidden><button class="danger" onclick="s('mildew_cancel',1)">停止防霉送風</button></div></div>
+<div class="card"><h2>葉片</h2><div class="selrow"><label class="sel-lbl">上下風向</label><select id="sel-vlevel" onchange="s('vlevel',this.value)"><option value="0">上</option><option value="1">上中</option><option value="2">中下</option><option value="3">下</option><option value="4">擺動</option></select></div><div class="selrow"><label class="sel-lbl">左右風向</label><select id="sel-hlevel" onchange="s('hlevel',this.value)"><option value="0">左</option><option value="1">左中</option><option value="2">中</option><option value="3">中右</option><option value="4">右</option><option value="5">寬</option><option value="6">定點</option><option value="8">擺動</option></select></div></div></div></template>
+<script type="text/plain" id="b-mhi-js">
+const MODE_ZH=['冷氣','除濕','送風','自動','暖氣'];const FAN_ZH=['自動','靜音','弱','中','強'];
+function brandRender(a,valid,set){let pp=document.getElementById('s-mode-pill');if(pp){let t=a.power?(MODE_ZH[a.mode]||'-'):'已關機';pp.textContent=valid?t:'讀取中';pp.className=(valid&&a.power)?'pill':'pill off';}if(a.target_c!==undefined) set('s-target',a.target_c.toFixed(1)+' °C');let ti=document.getElementById('t');if(ti&&a.target_c!==undefined&&document.activeElement!==ti) ti.value=a.target_c.toFixed(1);if(a.indoor_c!==undefined) set('s-indoor',a.indoor_c.toFixed(1)+' °C');if(a.outdoor_c!==undefined) set('s-outdoor',a.outdoor_c.toFixed(1)+' °C');set('s-fan',FAN_ZH[a.fan]||'-');if(a.watt!==undefined) set('s-watt',a.watt+' W');if(a.current_a!==undefined) set('s-current',a.current_a.toFixed(1)+' A');if(a.energy_kwh!==undefined) set('s-energy',a.energy_kwh.toFixed(1)+' kWh');let lk=document.getElementById('s-mhi-link');if(lk&&a.link_ok!==undefined){if(a.link_ok){lk.textContent='✓ 已連線';lk.style.cssText='font-weight:500;color:#0d4f8d'}else{lk.textContent='⚠ Loopback Error';lk.style.cssText='background:#d33;color:#fff;font-weight:600;padding:.1rem .5rem;border-radius:6px'}}document.querySelectorAll('[data-mode]').forEach(b=>{let m=+b.dataset.mode;let on=valid&&(m===-1?!a.power:(a.power&&m===a.mode));b.classList.toggle('on',on)});document.querySelectorAll('[data-fan]').forEach(b=>b.classList.toggle('on',+b.dataset.fan===a.fan&&a.power&&valid));let sv=document.getElementById('sel-vlevel');if(sv&&a.vlevel!==undefined&&document.activeElement!==sv) sv.value=a.vlevel;let sh=document.getElementById('sel-hlevel');if(sh&&a.hlevel!==undefined&&document.activeElement!==sh) sh.value=a.hlevel;let df=document.getElementById('s-defrost');if(df&&a.defrost!==undefined){df.textContent=a.defrost?'❄ 除霜中':'否';df.style.color=a.defrost?'#1769aa':'#0d4f8d'}document.querySelectorAll('.toggle[data-sw]').forEach(t=>{t.classList.toggle('on',!!a[t.dataset.sw])});let mi=document.getElementById('mw-min');if(mi&&a.mildew_min!==undefined&&document.activeElement!==mi) mi.value=a.mildew_min;let ms=document.getElementById('mw-status');if(ms){let r=a.mildew_run,l=a.mildew_left||0;let mmss=Math.floor(l/60)+':'+('0'+l%60).slice(-2);ms.textContent=!a.mildew_en?'已停用':(r===2?'送風防霉中，剩 '+mmss:(r===1?'關機偵測到，'+l+' 秒後開始送風':(r===3?'送風結束，關機確認中':(r===4?'關機失敗，請按停止重試或檢查機器':'待機'))));ms.style.color=r===4?'#c62828':(r?'#1a7f37':'#0d4f8d')}let mc=document.getElementById('mw-cancel');if(mc)mc.hidden=!(a.mildew_run===1||a.mildew_run===2||a.mildew_run===4);}
+function brandSet(k,n){if(k==='power'){cur.ac.power=!!n}else if(k==='mode'){cur.ac.mode=n;cur.ac.power=true}else if(k==='fan'){cur.ac.fan=n}else if(k==='temp'){cur.ac.target_c=n}else if(k==='vlevel'){cur.ac.vlevel=n}else if(k==='hlevel'){cur.ac.hlevel=n}else if(k==='mildew_en'){cur.ac.mildew_en=!!n}else if(k==='mildew_min'){cur.ac.mildew_min=n}else if(k==='mildew_cancel'){cur.ac.mildew_run=0;cur.ac.mildew_left=0}}
+</script>
+
+<!-- ================= 共用畫面（取自韌體） ================= -->
+<template id="f-device"><div class="card"><h2>裝置資訊</h2><div class="kv"><span class="k">Hostname</span><span class="v" id="s-host">-</span></div><div class="kv"><span class="k">WiFi 模式</span><span class="v" id="s-wifimode">-</span></div><div class="kv"><span class="k">IP 位址</span><span class="v" id="s-ip">-</span></div><div class="kv"><span class="k">MAC</span><span class="v" id="s-mac">-</span></div><div class="kv"><span class="k">韌體</span><span class="v" id="s-fw">-</span></div><div class="kv"><span class="k">運行時間</span><span class="v" id="s-up">-</span></div><div class="kv"><span class="k">可用記憶體</span><span class="v" id="s-heap">-</span></div></div></template>
+<template id="f-log"><div class="panel" id="p-log" hidden><div class="card"><h2>系統 Log（警告／錯誤）</h2><p style="color:#5a7a99;font-size:.88rem;margin:.2rem 0 .6rem">當使用有問題時，可啟用來排查設備通訊問題(只記錄 Warning / Error)。為節省配對期間記憶體，需配對完成後才能啟用。</p><div class="btnrow" id="log-ctrl"></div></div><div class="card" id="log-card" hidden><pre id="log-out" style="font-size:.76rem;line-height:1.4;color:#0d4f8d;background:rgba(13,79,141,.045);border-radius:8px;padding:.6rem;margin:0;max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-all">讀取中…</pre></div></div></template>
+<template id="f-sys"><div class="panel" id="p-sys" hidden>
+<div class="card"><h2>WiFi 設定</h2><p style="color:#5a7a99;font-size:.88rem;margin:.2rem 0 .6rem">更換要連線的 WiFi 由此進；連不上舊 WiFi 超過 2 分鐘時，裝置會自動開出設定熱點。整台重置請用下方「恢復出廠設定」。</p><div class="btnrow"><button class="primary" onclick="showWifi()">變更 WiFi</button></div></div>
+<div class="card"><h2>韌體更新 (OTA)</h2><p style="color:#5a7a99;font-size:.88rem;margin:.2rem 0 .6rem">線上檢查是否有新版本，有的話一鍵更新。更新完會自動重開，設定與配對都會保留。</p><div class="btnrow"><button class="primary" onclick="chkUpd()">檢查更新</button></div><div id="updbox" style="margin-top:.55rem;font-size:.9rem;color:#5a7a99"></div><div id="updbar" style="margin-top:.3rem;font-size:.82rem;color:#1769aa"></div></div>
+<div class="card"><h2>配對重置</h2><p style="color:#5a7a99;font-size:.88rem;margin:.2rem 0 .6rem">如果 Google Home / Apple Home 移除設備後配對碼失效、無法重新加入，請按下此鈕，裝置重開後會重新進入配對模式。</p><button class="danger" onclick="confirmAct('確定清除配對？\n裝置會自動重開並進入新的配對狀態，原本已配對的 controller 將失效。','/matter/reset')">清除配對</button></div>
+<div class="card"><h2>恢復出廠設定</h2><p style="color:#5a7a99;font-size:.88rem;margin:.2rem 0 .6rem">清除「WiFi 設定、MQTT 設定、QR code 配對」全部資料，裝置會重開並回到初始狀態（需重新設定 WiFi 並重新配對）。</p><button class="danger" onclick="confirmAct('確定恢復出廠設定？\nWiFi、MQTT、配對將全部清除，裝置重開後需重新設定 WiFi 並重新配對。','/api/factory_reset')">恢復出廠設定</button></div>
+<div class="card"><h2>重新開機</h2><button onclick="confirmAct('確定重新開機？','/api/reboot')">重新開機</button></div></div></template>
+<template id="f-mqtt"><div class="card"><h2>MQTT 狀態</h2><div class="kv"><span class="k">連線狀態</span><span class="v"><span id="s-mqtt-pill" class="pill off">讀取中</span></span></div><div class="kv"><span class="k">Broker</span><span class="v" id="s-mqtt-uri">-</span></div><div class="kv"><span class="k">Topic 前綴</span><span class="v" id="s-mqtt-prefix">-</span></div></div><div class="card"><h2>Broker 設定</h2><p style="color:#5a7a99;font-size:.88rem;margin:.2rem 0 .6rem">設定後自動發佈 Home Assistant Auto Discovery。保留 URI 空白可停用 MQTT。</p><form onsubmit="return mqttSave(this)"><label>Broker URI</label><input id="murl" name="uri" placeholder="mqtt://192.168.x.x:1883" autocomplete="off"/><label>使用者名稱（選填）</label><input id="muser" name="username" autocomplete="off"/><label>密碼（選填）</label><input id="mpw" name="password" autocomplete="off"/><label>Topic 前綴（預設為 hostname）</label><input id="mpx" name="prefix" placeholder="mt-st01-xx-xxxxxx" autocomplete="off"/><div class="btnrow" style="margin-top:.7rem"><button class="primary" type="submit">儲存並重新連線</button><button type="button" class="danger" onclick="confirmAct('確定停用 MQTT 並清除設定？','/mqtt/forget')">清除並停用</button></div></form></div></template>
+<template id="f-qrcard"><div class="card"><h2>QR code 配對</h2><div class="kv" style="margin-bottom:.6rem"><span class="k">配對狀態</span><span class="v"><span id="s-pair-pill" class="pill off">讀取中</span></span></div><p style="color:#5a7a99;font-size:.88rem;margin:.2rem 0 .6rem">請用 Google Home／Apple 家庭／Home Assistant 掃描此 QR code 配對，或手動輸入配對碼。</p><div class="qr-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM20 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM21 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM2 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM26 11h1v1h-1zM30 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM22 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM2 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM30 15h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM29 17h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM2 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM8 20h1v1h-1zM14 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM29 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM19 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM26 25h1v1h-1zM30 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM19 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM24 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1z"/></svg><br><span class="demo-tip">示範：點 QR code 模擬掃描配對</span><br><div class="code">0000-000-0000</div></div><!--window--></div></template>
+<template id="f-window"><div style="margin-top:.7rem;border-top:1px solid rgba(13,79,141,.12);padding-top:.7rem"><p style="color:#5a7a99;font-size:.88rem;margin:.2rem 0 .6rem">要把裝置<b>同時加入其他平台</b>（Google Home／Apple 家庭／Home Assistant可並存使用）：按下方按鈕開啟 15 分鐘配對窗口，再到新平台用<b>上方同一組 QR code／配對碼</b>配對。已配對的平台不受影響。</p><div class="btnrow"><button class="primary" id="win-btn" onclick="openWin()">開啟配對窗口（15 分鐘）</button><button class="danger" id="win-close" onclick="closeWin()" hidden>提前關閉窗口</button></div><div id="win-st" style="margin-top:.35rem;font-size:.88rem;color:#1769aa"></div></div></template>
+<template id="f-wifi"><div class="card"><h2>輸入家中 WiFi 帳密</h2><label>網路名稱（SSID）</label><input id="ssid" placeholder="點下方網路或手動輸入"><label>密碼（無密碼留空）</label><input id="pw" type="password"><div class="btnrow" style="margin-top:.7rem"><button class="primary" type="button" onclick="doConnect()">連線</button><button type="button" onclick="showWifi()">重新掃描</button></div><div id="wresult" style="display:none;margin-top:.75rem;padding:.6rem .7rem;background:#f3f7fb;border-radius:.55rem;font-size:.92rem;line-height:1.5"></div></div><div class="card"><h2>附近網路（點擊填入）</h2><div id="aps"><div style="color:#5a7a99;padding:.3rem 0">掃描中&hellip;</div></div></div></template>
+
+<script>
+// ================= 模擬的模組 =================
+const BRANDS = {
+ "pa": {
+  "zh": "國際",
+  "name": "Panasonic",
+  "model": "ST01",
+  "host": "mt-st01-pa",
+  "tag": "taixia",
+  "ac": {
+   "valid": true,
+   "power": true,
+   "mode": 0,
+   "fan": 0,
+   "target_c": 26,
+   "indoor_c": 27,
+   "outdoor_c": 33,
+   "watt": 620,
+   "energy_kwh": 36.6,
+   "mildew_en": true,
+   "mildew_min": 40,
+   "mildew_run": 0,
+   "mildew_left": 0,
+   "vlevel": 0,
+   "hlevel": 0,
+   "activity": 0,
+   "beeper": false,
+   "econavi": true,
+   "nanoex": false,
+   "filter_notify": false
+  }
+ },
+ "ht": {
+  "zh": "日立",
+  "name": "Hitachi",
+  "model": "ST01",
+  "host": "mt-st01-ht",
+  "tag": "taixia",
+  "ac": {
+   "valid": true,
+   "power": true,
+   "mode": 0,
+   "fan": 0,
+   "target_c": 26,
+   "indoor_c": 27,
+   "outdoor_c": 33,
+   "watt": 620,
+   "energy_kwh": 36.6,
+   "mildew_en": true,
+   "mildew_min": 40,
+   "mildew_run": 0,
+   "mildew_left": 0,
+   "hlevel": 0,
+   "swing_v": true,
+   "swing_h": false,
+   "beeper": true,
+   "filter_notify": false,
+   "mildew": false,
+   "frost_wash": false
+  }
+ },
+ "htv2": {
+  "zh": "日立舊款",
+  "name": "Hitachi",
+  "model": "ST01",
+  "host": "mt-st01-htv2",
+  "tag": "taixia_v2",
+  "ac": {
+   "valid": true,
+   "power": true,
+   "mode": 0,
+   "fan": 0,
+   "target_c": 26,
+   "indoor_c": 27,
+   "outdoor_c": 33,
+   "watt": 620,
+   "energy_kwh": 36.6,
+   "mildew_en": true,
+   "mildew_min": 40,
+   "mildew_run": 0,
+   "mildew_left": 0,
+   "hlevel": 0,
+   "swing_v": true,
+   "swing_h": true,
+   "beeper": true,
+   "error_code": 0
+  }
+ },
+ "dk": {
+  "zh": "大金",
+  "name": "Daikin",
+  "model": "ST01",
+  "host": "mt-st01-dk",
+  "tag": "daikin_s21",
+  "ac": {
+   "valid": true,
+   "power": true,
+   "mode": 0,
+   "fan": 0,
+   "target_c": 26,
+   "indoor_c": 27,
+   "outdoor_c": 33,
+   "watt": 620,
+   "energy_kwh": 36.6,
+   "mildew_en": true,
+   "mildew_min": 40,
+   "mildew_run": 0,
+   "mildew_left": 0,
+   "coil_c": 12.5,
+   "comp_hz": 42,
+   "fan_rpm": 920,
+   "humidity": 0,
+   "s21x": 23,
+   "s21xu": 0,
+   "swing_v": true,
+   "swing_h": false
+  }
+ },
+ "mt": {
+  "zh": "三菱電機",
+  "name": "Mitsubishi",
+  "model": "ST01",
+  "host": "mt-st01-mt",
+  "tag": "cn105",
+  "ac": {
+   "valid": true,
+   "power": true,
+   "mode": 0,
+   "fan": 0,
+   "target_c": 26,
+   "indoor_c": 27,
+   "outdoor_c": 33,
+   "watt": 620,
+   "energy_kwh": 36.6,
+   "mildew_en": true,
+   "mildew_min": 40,
+   "mildew_run": 0,
+   "mildew_left": 0,
+   "comp_hz": 42,
+   "operating": true,
+   "watt_na": false,
+   "energy_na": false,
+   "runtime_h": 1286.5,
+   "vlevel": 0,
+   "hlevel": 2,
+   "isee": true,
+   "sub_mode": 0,
+   "defrost": false
+  }
+ },
+ "mhi": {
+  "zh": "三菱重工",
+  "name": "MHI",
+  "model": "ST01",
+  "host": "mt-st01-mhi",
+  "tag": "mhi_driver",
+  "ac": {
+   "valid": true,
+   "power": true,
+   "mode": 0,
+   "fan": 0,
+   "target_c": 26,
+   "indoor_c": 27,
+   "outdoor_c": 33,
+   "watt": 620,
+   "energy_kwh": 36.6,
+   "mildew_en": true,
+   "mildew_min": 40,
+   "mildew_run": 0,
+   "mildew_left": 0,
+   "current_a": 2.8,
+   "vlevel": 4,
+   "hlevel": 2,
+   "defrost": false,
+   "link_ok": true
+  }
+ }
+};
+const $ = id => document.getElementById(id);
+const T = id => $(id).innerHTML;
+const key = (k => BRANDS[k] ? k : 'pa')(new URLSearchParams(location.search).get('b'));
+const BR = BRANDS[key];
+const LATEST = '26.12.1';
+let S;
+
+function resetModule() {
+    S = {
+        host: BR.host + '-a1b2c3', fw: '26.11.1', up: 7384, fabrics: 1, platforms: 1, window: 0, log: false,
+        mqttOn: false, mqttUri: '', mqttPrefix: BR.host + '-a1b2c3', mqttWait: 0,
+        ac: { ...BR.ac }, ranMin: 120, check: 0
+    };
+}
+
+const eligible = a => a.mode === 0 || a.mode === 1 || a.mode === 3;
+function stopDrying() {
+    const a = S.ac;
+    if (a.mildew_run === 1) { a.mildew_run = 0; a.mildew_left = 0; }
+    else if (a.mildew_run === 2) { a.power = false; a.mildew_run = 3; a.mildew_left = 0; S.check = 3; }
+}
+
+// 收到設定指令
+function setAc(k, v) {
+    const a = S.ac, n = +v;
+    if (k === 'power') {
+        if (n) { a.power = true; return; }
+        if (a.mildew_run) return stopDrying();
+        if (a.power && a.mildew_en && eligible(a) && S.ranMin >= 10) { a.mildew_run = 1; a.mildew_left = 40; }
+        a.power = false; S.ranMin = 0;
+    } else if (k === 'mode') { a.mode = n; a.power = true; a.mildew_run = 0; a.mildew_left = 0; }
+    else if (k === 'temp') {
+        const t = $('t'), half = t && t.step === '0.5';
+        const c = Math.min(+t.max, Math.max(+t.min, n || +t.min));
+        a.target_c = half ? Math.round(c * 2) / 2 : Math.trunc(c);
+    }
+    else if (k === 'mildew_min') a.mildew_min = Math.min(180, Math.max(1, Math.trunc(n) || 1));
+    else if (k === 'mildew_cancel') stopDrying();
+    else if (k === 'mildew_en') { a.mildew_en = !!n; if (!n) stopDrying(); }
+    else if (k === 'filter_clr') a.filter_notify = false;
+    else if (k === 'energy_rst') a.energy_kwh = 0;
+    else if (key === 'htv2' && k === 'hlevel') { a.hlevel = n; a.swing_h = n === 0; }
+    else if (key === 'htv2' && k === 'swing_h') { a.swing_h = !!n; a.hlevel = n ? 0 : 3; }
+    else a[k] = typeof a[k] === 'boolean' ? !!n : n;
+}
+
+// 每秒跑一次。冷氣運轉與防霉倒數刻意加快，方便看到變化
+function tick() {
+    const a = S.ac;
+    S.up++;
+    if (S.window > 0) S.window--;
+    if (S.mqttWait > 0) S.mqttWait--;
+    if (a.mildew_run === 1 && (a.mildew_left -= 5) <= 0) {
+        a.mildew_run = 2; a.mildew_left = a.mildew_min * 60; a.power = true; a.mode = 2;
+    } else if (a.mildew_run === 2 && (a.mildew_left -= 60) <= 0) stopDrying();
+    else if (a.mildew_run === 3 && --S.check <= 0) a.mildew_run = 0;
+    if (a.power && eligible(a) && !a.mildew_run) S.ranMin++;
+
+    const heat = a.power && a.mode === 4, cool = a.power && eligible(a);
+    const goal = cool ? a.target_c + .4 : heat ? a.target_c - .4 : 29;
+    a.indoor_c += (goal - a.indoor_c) * (cool || heat ? .05 : .01);
+    a.watt = !a.power ? 0 : a.mode === 2 ? 38 : Math.round((heat ? 740 : a.mode === 1 ? 410 : 600) + Math.random() * 30);
+    a.energy_kwh += a.watt * 60 / 3.6e6;
+    if ('comp_hz' in a) a.comp_hz = cool || heat ? 42 : 0;
+    if ('operating' in a) a.operating = cool || heat;
+    if ('runtime_h' in a && a.power) a.runtime_h += 1 / 60;
+    if ('fan_rpm' in a) a.fan_rpm = a.power ? [920, 620, 720, 820, 920, 1020, 1120][a.fan] : 0;
+    if ('coil_c' in a) a.coil_c += ((cool ? 12.5 : heat ? 42 : a.indoor_c) - a.coil_c) * .1;
+    if ('current_a' in a) a.current_a = a.watt / 220;
+
+    if ($('p-status') && Date.now() - typing > 15000) refresh();
+}
+
+const mqttStatus = () => !S.mqttUri ? 'disabled' : S.mqttWait > 0 ? 'connecting' : 'connected';
+const statusJson = () => ({
+    device: {
+        host: S.host, mac: '02:00:00:A1:B2:C3', ip: '192.168.1.50', fw: S.fw, ota_manifest: 'manifest',
+        uptime: S.up, heap: 68432 + S.up % 7 * 96, heap_min: 41208, fabrics: S.fabrics, platforms: S.platforms,
+        pair_window: S.window, log_enabled: S.log, matter_enabled: true
+    },
+    mqtt: { status: mqttStatus(), connected: mqttStatus() === 'connected', uri: S.mqttUri, prefix: S.mqttPrefix },
+    ac: { ...S.ac }
+});
+const hms = s => [s / 3600, s % 3600 / 60, s % 60].map(x => ('0' + Math.floor(x)).slice(-2)).join(':');
+const logLines = () => [
+    'W ' + hms(1832) + ' ' + BR.tag + ': （示範）一次通訊逾時，已自動重試',
+    'W ' + hms(5127) + ' wifi: （示範）Wi-Fi 短暫中斷，已重新連線'
+];
+
+// 取代真實頁面對模組的 HTTP 請求
+async function api(url) {
+    const reply = (body, ok = true) => ({ ok, text: async () => String(body), json: async () => body });
+    const [path, qs] = url.split('?');
+    switch (path) {
+        case '/api/status': return reply(statusJson());
+        case '/api/set': { const [k, v] = qs.split('='); setAc(k, v); return reply('ok'); }
+        case '/api/log': return reply({ enabled: S.log, lines: logLines() });
+        case '/api/log/enable': S.log = true; return reply('ok');
+        case '/api/log/disable': S.log = false; return reply('ok');
+        case '/matter/window': S.window = 900; return reply('ok');
+        case '/matter/window/close': S.window = 0; return reply('ok');
+        case '/mqtt/enable': S.mqttOn = true; return reply('ok');
+        case '/mqtt/disable': S.mqttOn = false; return reply('ok');
+        case '/mqtt/forget': S.mqttUri = ''; return reply('ok');
+        case '/wifi': return reply('OK');
+        case 'manifest': return reply({ version: LATEST, builds: [{ ota: { path: 'demo', summary: '（示範）這裡會列出新版的更新內容' } }] });
+        case '/api/reboot': reboot(); return reply('ok');
+        case '/matter/reset':
+            reboot(() => { S.fabrics = S.platforms = S.window = 0; S.log = false; try { sessionStorage.setItem('tab', 'pair'); } catch (_) { } });
+            return reply('ok');
+        case '/api/factory_reset':
+            dialog('已恢復出廠設定。\n\n實際的模組會清除 Wi-Fi、MQTT 與配對，這個頁面會打不開，要重新掃 QR code 加入。', [['重新開始示範', true]])
+                .then(() => { resetModule(); mount(); });
+            return reply('ok');
+    }
+    return reply('', false);
+}
+
+// ================= 對話框與重新開機 =================
+function dialog(msg, buttons) {
+    return new Promise(done => {
+        $('mask-msg').textContent = msg; $('mask-act').innerHTML = ''; $('mask').hidden = false;
+        buttons.forEach(([label, val]) => {
+            const b = document.createElement('button');
+            b.textContent = label; if (val) b.className = 'primary';
+            b.onclick = () => { $('mask').hidden = true; done(val); };
+            $('mask-act').append(b); if (val) b.focus({ preventScroll: true });
+        });
+    });
+}
+const ask = msg => dialog(msg, [['取消', false], ['確定', true]]);
+const say = msg => dialog(msg, [['確定', true]]);
+function reboot(change) {
+    dialog('裝置重新開機中…', []);
+    setTimeout(() => { if (change) change(); S.up = 0; $('mask').hidden = true; mount(); }, 2500);
+}
+
+// ================= 組出頁面 =================
+const header = sub => '<div class="hdr"><img src="img/logo_small.png" class="logo" alt="Simon IoT"/><div class="ttl"><h1>'
+    + BR.host.toUpperCase() + ' a1b2c3</h1><p class="sub">' + sub + '</p></div></div>';
+
+function pairPanel() {
+    const paired = S.fabrics > 0, grey = 'color:#5a7a99;font-size:.88rem;margin:.4rem 0 0';
+    return '<div class="panel" id="p-pair" hidden><div class="card"><h2>MQTT</h2>' + (paired
+        ? '<div class="swrow"><span class="sw-lbl">啟用 MQTT（與 QR 配對同時運作）</span><div class="toggle' + (S.mqttOn ? ' on' : '') + '" onclick="mqttEn(this)"></div></div>'
+        + '<p style="' + grey + '">' + (S.mqttOn ? 'MQTT 已啟用，請在下方設定 Broker；設定後自動發佈 Home Assistant Auto Discovery。' : '打開開關後，下方會出現 MQTT 設定欄位。') + '</p>'
+        : '<div class="swrow"><span class="sw-lbl" style="color:#9ca8b5">啟用 MQTT（與 QR 配對同時運作）</span><div class="toggle" style="opacity:.35;cursor:not-allowed"></div></div>'
+        + '<p style="color:#ef6c00;font-size:.88rem;margin:.4rem 0 0">需先完成下方 <b>QR code 配對</b>，才可開啟 MQTT（配對期間記憶體不足，無法同時運作）。</p>')
+        + '</div>' + (paired && S.mqttOn ? T('f-mqtt') : '')
+        + T('f-qrcard').replace('<!--window-->', paired ? T('f-window') : '') + '</div>';
+}
+
+function mount() {
+    $('app').innerHTML = header(BR.name + ' ' + BR.model + ' &middot; <span id="hdr-up">啟動中…</span>')
+        + '<nav class="tabs"><button data-tab="status">狀態</button><button data-tab="ctrl">控制</button><button data-tab="pair">配對</button><button data-tab="log">Log</button><button data-tab="sys">系統</button></nav>'
+        + '<div class="panel" id="p-status">' + T('b-' + key + '-status') + T('f-device') + '</div>'
+        + T('b-' + key + '-ctrl') + pairPanel() + T('f-log') + T('f-sys');
+    document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+    document.querySelector('.qr-wrap svg').onclick = scanQr;
+    typing = 0;
+    let tab = 'status'; try { tab = sessionStorage.getItem('tab') || tab; } catch (_) { }
+    showTab(tab); refresh();
+}
+
+// 示範專用：點 QR code 等於用手機掃描
+function scanQr() {
+    if (S.fabrics && !S.window) return say('這台已經配對過了。\n要再加入其他平台，請先按下方的「開啟配對窗口（15 分鐘）」，再點一次 QR code。');
+    S.fabrics++; S.platforms++; S.window = 0; mount();
+    say(S.platforms === 1 ? '配對完成（示範）' : '已加入第 ' + S.platforms + ' 個平台（示範）\n原本的平台不受影響，可以同時控制。');
+}
+
+function mqttSave(f) {
+    S.mqttUri = f.uri.value.trim(); S.mqttPrefix = f.prefix.value.trim() || S.host; S.mqttWait = 3;
+    f.password.value = '';
+    say('已儲存\nMQTT 設定已更新，正在重新連線。').then(refresh);
+    return false;
+}
+
+function showWifi() {
+    $('app').innerHTML = header('WiFi 設定 &middot; 已連線')
+        + '<div class="card"><h2>目前狀態</h2><div class="kv"><span class="k">模式</span><span class="v">STA（已連網）</span></div><div class="kv"><span class="k">IP</span><span class="v">192.168.1.50</span></div></div>'
+        + '<span class="demo-tip">示範：請勿輸入真實密碼，可隨意填寫</span>'
+        + T('f-wifi') + '<div style="margin-top:.8rem"><a href="#" onclick="mount();return false">&larr; 回主控台</a></div>';
+    scrollTo(0, 0);
+    setTimeout(() => {
+        if (!$('aps')) return;
+        $('aps').innerHTML = [['MyHome-2.4G', -48], ['LivingRoom', -61], ['Guest', -73]].map(([s, r]) =>
+            '<div class="ap-item" onclick="pick(this.dataset.s,6)" data-s="' + s + '"><span>' + s + '</span><span class="r">' + r + ' dBm</span></div>').join('');
+    }, 900);
+}
+
+async function doUpd() {
+    if (!await ask('確定更新到新版？\n裝置會在更新完成後自動重開。')) return;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    $('updbox').textContent = '開始更新，請勿關閉此頁…';
+    for (const label of ['下載中', '燒錄中']) for (let p = 0; p <= 100; p += 5) {
+        if (!$('updbar')) return;
+        updBar(label, p, 100); await wait(70);
+    }
+    $('updbox').textContent = '✓ 更新完成，裝置重啟中…';
+    await wait(900); reboot(() => S.fw = LATEST);
+}
+
+let typing = 0;
+document.addEventListener('input', e => { if (e.target.id === 't' || e.target.id === 'mw-min') typing = Date.now(); });
+document.addEventListener('click', e => { if (e.target.matches('#p-ctrl button')) typing = 0; });
+</script>
+
+<script>
+// ================= 操作程式（取自韌體） =================
+function showTab(id){if(!document.getElementById('p-'+id))id='status';document.querySelectorAll('.panel').forEach(p=>p.hidden=(p.id!=='p-'+id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));try{sessionStorage.setItem('tab',id)}catch(_){}if(id==='log')logPoll();}
+async function confirmAct(msg,url,method){if(!await ask(msg))return;try{let r=await api(url,{method:method||'POST'});let t=await r.text();if(t&&t.length<200)console.log(t);setTimeout(refresh,600)}catch(e){say('錯誤: '+e)}}
+async function openWin(){let b=document.getElementById('win-btn');if(b)b.disabled=true;try{let r=await api('/matter/window',{method:'POST'});let t=await r.text();if(!r.ok){say(t);if(b)b.disabled=false;return}}catch(e){say('錯誤: '+e);if(b)b.disabled=false;return}refresh()}
+async function closeWin(){try{await api('/matter/window/close',{method:'POST'})}catch(e){say('錯誤: '+e);return}refresh()}
+async function mqttEn(el){let on=el.classList.contains('on');try{let r=await api(on?'/mqtt/disable':'/mqtt/enable',{method:'POST'});if(!r.ok){say(await r.text());return}}catch(e){say('錯誤: '+e);return}mount()}
+function fmtUp(s){let h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+' 時 ':'')+(h||m?m+' 分 ':'')+x+' 秒'}let cur={ac:{},device:{}};let set=(id,t)=>{let e=document.getElementById(id);if(e)e.textContent=t};
+function render(){let a=cur.ac||{},d=cur.device||{};let valid=a.valid!==false;if(d.uptime!==undefined)document.getElementById('hdr-up').textContent='已運行 '+fmtUp(d.uptime);let pairPill=document.getElementById('s-pair-pill');if(pairPill){if(!d.matter_enabled){pairPill.textContent='已停用';pairPill.className='pill off'}else if(d.fabrics>0){let pw=d.pair_window||0,pc=Math.max(1,d.platforms!==undefined?d.platforms:d.fabrics);pairPill.textContent='✓ 已配對 '+pc+' 個平台'+(pw>0?'，窗口開啟中':'');pairPill.className=pw>0?'pill warn':'pill'}else{pairPill.textContent='開放配對中';pairPill.className='pill warn'}}let wb=document.getElementById('win-btn'),ws=document.getElementById('win-st'),wc=document.getElementById('win-close');if(ws){let pw=d.pair_window||0;if(pw>0){ws.textContent='配對窗口開啟中，剩餘約 '+Math.ceil(pw/60)+' 分鐘';if(wb)wb.disabled=true;if(wc)wc.hidden=false}else{ws.textContent='';if(wb)wb.disabled=false;if(wc)wc.hidden=true}}let m=cur.mqtt||{};let mp=document.getElementById('s-mqtt-pill');if(mp){let MZH={connected:'✓ 已連線',connecting:'連線中…',disabled:'未啟用',error:'錯誤'};mp.textContent=MZH[m.status]||m.status||'-';mp.className=m.connected?'pill':(m.status==='disabled'?'pill off':'pill warn')}set('s-mqtt-uri',m.uri||'(未設定)');set('s-mqtt-prefix',m.prefix||'-');let mu=document.getElementById('murl');if(mu&&document.activeElement!==mu&&!mu.value&&m.uri) mu.value=m.uri;let mpx=document.getElementById('mpx');if(mpx&&document.activeElement!==mpx&&!mpx.value&&m.prefix) mpx.value=m.prefix;set('s-wifimode',d.ip?'STA 已連線':'AP 設定模式');set('s-ip',d.ip||'(尚無)');set('s-mac',d.mac||'-');set('s-host',d.host||'-');set('s-fw',d.fw||'-');if(d.uptime!==undefined) set('s-up',fmtUp(d.uptime));if(d.heap!==undefined) set('s-heap',d.heap+' B（最低 '+d.heap_min+'）');let safe=(!d.matter_enabled)||(d.fabrics>0),le=d.log_enabled;let lc=document.getElementById('log-ctrl');if(lc){if(!safe)lc.innerHTML='<span style="color:#9ca8b5;font-size:.88rem">QR code 配對中暫不可啟用（記憶體不足）</span>';else if(!le)lc.innerHTML='<button class="primary" onclick="logEnable()">啟用 Log</button>';else lc.innerHTML='<button onclick="logPoll()">重新整理</button><button class="danger" onclick="logDisable()">停用</button>';}let lcard=document.getElementById('log-card');if(lcard)lcard.hidden=!(safe&&le);if(window.brandRender) brandRender(a,valid,set);}
+async function logEnable(){try{let r=await api('/api/log/enable',{method:'POST'});if(!r.ok){say('需先完成配對');return}}catch(e){}refresh();setTimeout(logPoll,300)}
+async function logDisable(){try{await api('/api/log/disable',{method:'POST'})}catch(e){}refresh()}
+async function logPoll(){let p=document.getElementById('p-log');if(!p||p.hidden)return;try{let j=await(await api('/api/log')).json();let o=document.getElementById('log-out');if(!o)return;if(!j.enabled){o.textContent='(未啟用)';return}o.textContent=(j.lines&&j.lines.length)?j.lines.join('\n'):'(尚無記錄)';o.scrollTop=o.scrollHeight}catch(e){}}
+async function refresh(){try{cur=await(await api('/api/status')).json();render()}catch(e){console.log(e)}}
+function s(k,v){if(!cur.ac) cur.ac={};let n=+v;if(window.brandSet) brandSet(k,n);cur.ac.valid=true;render();api('/api/set?'+k+'='+v,{method:'POST'}).catch(()=>{});setTimeout(refresh,1500)}
+function toggleSw(el){let nxt=el.classList.contains('on')?0:1;s(el.dataset.sw,nxt)}
+function parseVer(s){var m=String(s||'').trim().match(/^(\d{2,4})\.(\d{1,2})\.(\d{1,2})(?:[+\-](\d+))?/);if(!m)return null;var y=+m[1];if(y<100)y+=2000;return[y,+m[2],+m[3],+(m[4]||0)];}
+function cmpVer(a,b){var A=parseVer(a),B=parseVer(b);if(!A||!B)return NaN;for(var i=0;i<4;i++)if(A[i]!==B[i])return A[i]-B[i];return 0;}
+function updBar(l,a,t){document.getElementById('updbar').textContent=l+' '+(t?Math.floor(a*100/t):0)+'%';}
+async function chkUpd(){var box=document.getElementById('updbox');box.textContent='檢查中…';document.getElementById('updbar').textContent='';var d=(cur&&cur.device)||{};if(!d.ota_manifest){box.textContent='此韌體未設定更新來源';return;}var mu=d.ota_manifest;try{var m=await(await api(mu,{cache:'no-store'})).json();var b=(m.builds||[])[0];if(!b||!b.ota){box.textContent='更新檔格式異常';return;}var c=cmpVer(m.version,d.fw);if(isNaN(c)){box.textContent='版本資訊異常，請稍後再試或聯絡客服';return;}if(c<=0){box.textContent='✓ 已是最新版（'+d.fw+'）';return;}window._ota=b.ota;var sm=(b.ota.summary||'').replace(/</g,'').replace(/>/g,'');box.innerHTML='<div style="color:#1a7f37;font-weight:600;margin-bottom:.3rem">發現新版 '+m.version+'（目前 '+d.fw+'）</div><pre style="white-space:pre-wrap;font-size:.8rem;color:#5a7a99;margin:.2rem 0">'+sm+'</pre><div class="btnrow"><button class="primary" onclick="doUpd()">立即更新</button></div>';}catch(e){box.textContent='無法連到更新伺服器（請確認手機有網路）';}}
+// ---- WiFi 設定頁 ----
+var selSsid='',selCh=0;
+function pick(s,ch){document.getElementById('ssid').value=s;selSsid=s;selCh=ch;}
+function doConnect(){var s=document.getElementById('ssid').value.trim();if(!s){say('請先輸入或點選網路名稱');return;}var p=document.getElementById('pw').value;var r=document.getElementById('wresult');r.style.display='block';r.textContent='儲存設定中…';api('/wifi',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'ssid='+encodeURIComponent(s)+'&password='+encodeURIComponent(p)}).then(function(x){return x.text();}).then(function(b){if(b.indexOf('OK')<0){r.innerHTML='<span style="color:#b00020">儲存失敗，請重試。</span>';return;}var h=S.host;r.innerHTML='<div style="color:#1a7f37;font-weight:700">✓ 設定已儲存，裝置重新開機中…</div>'+'<div style="color:#33475b;font-size:.95rem;margin-top:.5rem;line-height:1.65">完成後（約 20–30 秒），請把手機切回<b>家中 WiFi</b>，到家用<b>路由器的裝置清單／DHCP 清單</b>，找主機名稱 <b style="color:#0a58ca">'+h+'</b> 對應的 IP，記下後用瀏覽器開 <b>http://&lt;那個 IP&gt;/</b> 即可控制。</div>'+'<div style="color:#5a7a99;font-size:.85rem;margin-top:.4rem">密碼若有誤：已配對的裝置約 2 分鐘後會自動開出設定熱點；未配對的裝置維持 QR 配對模式，重新掃描配對即可。</div>';}).catch(function(){r.innerHTML='<span style="color:#b00020">送出失敗，請重試。</span>';});}
+</script>
+
+<script>
+// ================= 啟動 =================
+{ const js = document.createElement('script'); js.textContent = $('b-' + key + '-js').textContent; document.head.append(js); }
+if (window.top === window) {
+    $('bar').hidden = false;
+    $('bar-brand').innerHTML = Object.entries(BRANDS).map(([k, b]) => '<option value="' + k + '"' + (k === key ? ' selected' : '') + '>' + b.zh + '</option>').join('');
+    $('bar-brand').onchange = e => location.replace('?b=' + e.target.value);
+}
+{ const tab = new URLSearchParams(location.search).get('tab'); if (tab) try { sessionStorage.setItem('tab', tab); } catch (_) { } }
+resetModule(); mount();
+setInterval(tick, 1000);
+</script>
+</body>
+
+</html>
