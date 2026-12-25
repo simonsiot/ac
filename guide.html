@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模組安裝指南 - Simon IoT</title>
+    <link rel="icon" href="img/favicon.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f0f4f8;
+            background-image:
+                radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(210, 100%, 94%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 100%, hsla(210, 100%, 96%, 1) 0, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(210, 100%, 94%, 1) 0, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(13, 79, 141, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(13, 79, 141, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        [hidden] { display: none !important; }
+
+        /* 選擇按鈕（電器、App、廠牌） */
+        .pick {
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            background: #fff;
+            padding: 0.85rem 1rem;
+            font-weight: 700;
+            text-align: left;
+            transition: all .2s;
+        }
+        .pick:hover { border-color: #0284c7; background: #f0f9ff; }
+        .pick[aria-pressed="true"] { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 1px #0284c7; }
+
+        /* 步驟編號 */
+        .steps { counter-reset: s; }
+        .steps > li { counter-increment: s; position: relative; padding-left: 2.75rem; }
+        .steps > li::before {
+            content: counter(s);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1.9rem;
+            height: 1.9rem;
+            line-height: 1.9rem;
+            border-radius: 9999px;
+            background: #0284c7;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        /* 卡住了？ */
+        .stuck > div > details + details { border-top: 1px solid #e2e8f0; }
+        .stuck summary { cursor: pointer; }
+    </style>
+</head>
+
+<body class="text-slate-800">
+
+    <div class="container mx-auto max-w-3xl p-4 sm:p-6 md:p-8">
+
+        <header id="pageHead" class="text-center my-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-sky-700">模組安裝指南</h1>
+            <p class="text-lg text-slate-700 mt-2">先接 USB 設定好，再裝到電器上</p>
+        </header>
+
+        <main class="bg-white rounded-2xl shadow-lg p-6 sm:p-8 space-y-8">
+
+            <!-- 進度列（由下方程式依步驟更新） -->
+            <div id="progress" hidden>
+                <div class="flex items-center justify-between gap-3 text-sm text-slate-500">
+                    <p><span id="progressText" class="font-bold text-sky-700"></span><span id="progressPick"></span></p>
+                    <a href="#start" class="text-sky-600 hover:underline whitespace-nowrap">重選版本</a>
+                </div>
+                <div id="progressBar" class="flex gap-1.5 mt-2"></div>
+            </div>
+
+            <!-- ========== 起始頁：選版本 ========== -->
+            <section data-step="start" class="space-y-6">
+                <h2 class="text-2xl font-bold text-slate-900" tabindex="-1">您買的是哪一版？</h2>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <a href="#std-1"
+                        class="group rounded-2xl border border-slate-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex sm:flex-col">
+                        <div class="bg-sky-50 group-hover:bg-sky-100 transition-colors w-24 sm:w-auto flex-shrink-0 sm:py-6 flex justify-center items-center">
+                            <i class="fa-solid fa-microchip text-sky-600 text-4xl sm:text-5xl"></i>
+                        </div>
+                        <div class="p-5 sm:text-center">
+                            <h3 class="text-xl font-bold">ESPhome 標準版</h3>
+                            <p class="text-slate-500 mt-1">接入 Home Assistant 使用</p>
+                        </div>
+                    </a>
+                    <a href="#mt-1"
+                        class="group rounded-2xl border border-slate-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex sm:flex-col">
+                        <div class="bg-teal-50 group-hover:bg-teal-100 transition-colors w-24 sm:w-auto flex-shrink-0 sm:py-6 flex justify-center items-center">
+                            <i class="fa-solid fa-qrcode text-teal-600 text-4xl sm:text-5xl"></i>
+                        </div>
+                        <div class="p-5 sm:text-center">
+                            <h3 class="text-xl font-bold">MT 版</h3>
+                            <p class="text-slate-500 mt-1">模組背面有配對 QR code 貼紙</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="bg-sky-50 border-l-4 border-sky-500 p-4 rounded-r-lg text-slate-700">
+                    <p class="font-bold">開始前請準備</p>
+                    <p class="mt-1">USB-C 線與充電器、手機，以及家中 2.4GHz Wi-Fi 的密碼。買了多顆時，請一次設定一顆。</p>
+                </div>
+
+                <!-- 已安裝過的人：換 Wi-Fi -->
+                <a href="#wifi"
+                    class="group flex items-center justify-between gap-3 border border-slate-200 rounded-xl p-4 hover:border-sky-600 hover:bg-sky-50 transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-wifi text-sky-600 text-xl"></i>
+                        <span>
+                            <b class="block">已經裝好，只是要換 Wi-Fi？</b>
+                            <span class="text-slate-500 text-sm">換路由器、改名稱或密碼，不用重新安裝</span>
+                        </span>
+                    </span>
+                    <i class="fa-solid fa-arrow-right text-sky-600 group-hover:translate-x-1 transition-transform"></i>
+                </a>
+
+                <p class="text-slate-500">買的是已停產的版本？請看
+                    <a href="hk.html" class="text-sky-600 hover:underline">HK 版說明書</a>或
+                    <a href="ult.html" class="text-sky-600 hover:underline">終極版說明書</a>。</p>
+            </section>
+
+            <!-- ========== 標準版 1：選電器 ========== -->
+            <section data-step="std-1" class="space-y-6" hidden>
+                <h2 class="text-2xl font-bold text-slate-900" tabindex="-1">要裝在哪一台電器？</h2>
+                <div>
+                    <h3 class="font-bold text-slate-500 mb-2">冷氣</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="pick" data-model="pa">國際</button>
+                        <button class="pick" data-model="ht">日立</button>
+                        <button class="pick" data-model="dk">大金</button>
+                        <button class="pick text-sky-700" data-model="mt">三菱電機</button>
+                        <button class="pick text-blue-700" data-model="mhi-w">三菱重工 壁掛</button>
+                        <button class="pick text-blue-700" data-model="mhi-c">三菱重工 吊隱</button>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-500 mb-2">除濕機／全熱交換</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="pick" data-model="dehu">日立除濕機</button>
+                        <button class="pick" data-model="mdl">米多力吊隱除濕機</button>
+                        <button class="pick" data-model="erv">日立全熱交換</button>
+                    </div>
+                </div>
+                <p class="text-slate-500">沒有您的機型？請先看<a href="qa.html#q1-1" class="text-sky-600 hover:underline">支援的廠牌與機型</a>，或傳 LINE 詢問。</p>
+            </section>
+
+            <!-- ========== 標準版 2：連 Wi-Fi ========== -->
+            <section data-step="std-2" class="space-y-6" hidden>
+                <h2 class="text-2xl font-bold text-slate-900" tabindex="-1">讓模組連上家中 Wi-Fi</h2>
+                <ol class="steps space-y-6 text-lg text-slate-700">
+                    <li>
+                        <p class="font-semibold">用 USB-C 供電，等約 30 秒</p>
+                        <p class="text-slate-600 mt-1">先不要接到電器上。</p>
+                    </li>
+                    <li>
+                        <p class="font-semibold">手機 Wi-Fi 改連模組的熱點</p>
+                        <div class="mt-2 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-base">
+                            <div>
+                                <p class="text-slate-500 text-sm">熱點名稱（末六碼每顆不同）</p>
+                                <p class="font-mono font-bold break-all"><span data-fill="ap"></span>-xxxxxx</p>
+                                <p id="oldAp" class="text-slate-500 text-sm mt-1">舊款冷氣會是 <span class="font-mono"><span data-fill="ap"></span>-v2-xxxxxx</span></p>
+                            </div>
+                            <div class="flex items-end justify-between gap-3 border-t border-slate-200 pt-3">
+                                <div>
+                                    <p class="text-slate-500 text-sm">熱點密碼</p>
+                                    <p class="font-mono font-bold">12345678</p>
+                                </div>
+                                <button data-copy="12345678" class="text-sky-600 font-semibold hover:underline"><i class="fa-solid fa-copy mr-1"></i>複製密碼</button>
+                            </div>
+                        </div>
+                        <p class="text-slate-600 mt-2">手機若提示「無網際網路」，請選擇繼續連線。</p>
+                    </li>
+                    <li>
+                        <p class="font-semibold">設定家中的 2.4GHz Wi-Fi</p>
+                        <p class="text-slate-600 mt-1">開啟設定頁，選擇家中 Wi-Fi、輸入密碼，按 <b>SAVE</b>，模組會自動重新啟動。</p>
+                        <a href="http://192.168.4.1/wifi" target="_blank" rel="noopener"
+                            class="mt-3 inline-block bg-white border border-sky-600 text-sky-700 font-semibold px-4 py-2 rounded-lg hover:bg-sky-50 transition-colors">
+                            開啟 192.168.4.1/wifi <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-sm"></i></a>
+                    </li>
+                </ol>
+
+                <div class="stuck border border-slate-200 rounded-xl overflow-hidden">
+                    <p class="bg-slate-50 px-4 py-3 font-bold"><i class="fa-solid fa-circle-question text-sky-600 mr-1"></i>卡住了？</p>
+                    <div>
+                        <details class="p-4">
+                            <summary class="font-semibold">找不到模組的熱點</summary>
+                            <p class="text-slate-600 mt-2">拔掉 USB 重新供電，等 30 秒後再重新整理手機的 Wi-Fi 清單。如果模組之前已設定過，可能已連上家中 Wi-Fi，請到路由器的裝置清單查看。</p>
+                        </details>
+                        <details class="p-4">
+                            <summary class="font-semibold">設定頁打不開</summary>
+                            <p class="text-slate-600 mt-2">確認手機仍連著模組的熱點，並暫時關閉行動網路與 VPN，再試一次。</p>
+                        </details>
+                        <details class="p-4">
+                            <summary class="font-semibold">清單裡沒有家中的 Wi-Fi</summary>
+                            <p class="text-slate-600 mt-2">模組只支援 2.4GHz。請確認路由器已開啟 2.4GHz，並把模組拿近一點。</p>
+                        </details>
+                    </div>
+                    <a data-more class="block bg-slate-50 border-t border-slate-200 px-4 py-3 text-sky-600 font-semibold hover:underline"></a>
+                </div>
+            </section>
+
+            <!-- ========== 標準版 3：加入 HA ========== -->
+            <section data-step="std-3" class="space-y-6" hidden>
+                <h2 class="text-2xl font-bold text-slate-900" tabindex="-1">加入 Home Assistant</h2>
+                <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-r-lg">
+                    <p class="font-bold">HA Core 需為 2025.11 以後的版本</p>
+                    <p>版本太舊會看不到任何實體。可在 HA「設定」&gt;「關於」查看。</p>
+                </div>
+                <ol class="steps space-y-6 text-lg text-slate-700">
+                    <li>
+                        <p class="font-semibold">手機連回家中 Wi-Fi</p>
+                    </li>
+                    <li>
+                        <p class="font-semibold">到 HA「設定」&gt;「裝置與服務」</p>
+                        <p class="text-slate-600 mt-1">找到新發現的 ESPhome 裝置，點擊加入。</p>
+                    </li>
+                    <li>
+                        <p class="font-semibold">打開裝置頁，確認看得到實體</p>
+                        <p class="text-slate-600 mt-1">加入後模組的綠燈會熄滅，代表設定完成。現在只接 USB，電器還不會有反應，屬正常現象。</p>
+                    </li>
+                </ol>
+
+                <div class="stuck border border-slate-200 rounded-xl overflow-hidden">
+                    <p class="bg-slate-50 px-4 py-3 font-bold"><i class="fa-solid fa-circle-question text-sky-600 mr-1"></i>卡住了？</p>
+                    <div>
+                        <details class="p-4">
+                            <summary class="font-semibold">HA 沒有自動發現裝置</summary>
+                            <p class="text-slate-600 mt-2">先到路由器的裝置清單查模組的 IP，再到 HA「設定」&gt;「裝置與服務」&gt;「新增整合」，選擇 <b>ESPhome</b> 並輸入 IP。</p>
+                        </details>
+                        <details class="p-4">
+                            <summary class="font-semibold">路由器裡也找不到模組</summary>
+                            <p class="text-slate-600 mt-2">多半是 Wi-Fi 密碼輸入錯誤。模組會重新開啟熱點，請<a href="#std-2" class="text-sky-600 hover:underline">回上一步</a>重新設定。</p>
+                        </details>
+                    </div>
+                    <a data-more class="block bg-slate-50 border-t border-slate-200 px-4 py-3 text-sky-600 font-semibold hover:underline"></a>
+                </div>
+            </section>
+
+            <!-- ========== MT 版 1：選 App、上電 ========== -->
+            <section data-step="mt-1" class="space-y-6" hidden>
+                <h2 class="text-2xl font-bold text-slate-900" tabindex="-1">準備配對</h2>
+                <div>
+                    <p class="text-lg font-semibold mb-3">要用哪個 App 控制？</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="pick" data-app="Apple 家庭">Apple 家庭</button>
+                        <button class="pick" data-app="Google Home">Google Home</button>
+                        <button class="pick" data-app="Home Assistant">Home Assistant</button>
+                        <button class="pick" data-app="Aqara">Aqara</button>
+                    </div>
+                    <p class="text-slate-500 mt-2">先選一個就好，之後可以再加入其他平台。</p>
+                </div>
+
+                <div data-need class="bg-sky-50 border-l-4 border-sky-500 p-4 rounded-r-lg text-slate-700">
+                    <p data-for-app="Apple 家庭"><b>不需要中樞就能使用。</b>但沒有 HomePod 或 Apple TV 時，只能在家中同一個網路下控制。</p>
+                    <p data-for-app="Google Home"><b>一定要有 Google 網關</b>且在線，例如 Nest Mini（第 2 代）、Nest Hub（第 2 代）、Google TV Streamer。</p>
+                    <p data-for-app="Home Assistant"><b>HA 主機需先啟用配對用的整合</b>，做法請看 <a href="mt.html#need" class="text-sky-600 hover:underline">MT 版的平台需求</a>。配對時使用手機的 HA App。</p>
+                    <p data-for-app="Aqara"><b>一定要有 Aqara 網關</b>且在線。</p>
+                </div>
+
+                <ol class="steps space-y-6 text-lg text-slate-700">
+                    <li>
+                        <p class="font-semibold">手機連上家中 2.4GHz Wi-Fi</p>
+                        <p class="text-slate-600 mt-1">開啟藍牙，關閉 VPN。</p>
+                    </li>
+                    <li>
+                        <p class="font-semibold">用 USB-C 幫模組供電</p>
+                        <p class="text-slate-600 mt-1">先不要接到冷氣上。綠燈會先恆亮幾秒，再變成<b>慢慢亮、慢慢暗</b>，就可以配對了。</p>
+                    </li>
+                </ol>
+
+                <div class="stuck border border-slate-200 rounded-xl overflow-hidden">
+                    <p class="bg-slate-50 px-4 py-3 font-bold"><i class="fa-solid fa-circle-question text-sky-600 mr-1"></i>卡住了？</p>
+                    <div>
+                        <details class="p-4">
+                            <summary class="font-semibold">綠燈沒有慢慢亮、慢慢暗</summary>
+                            <p class="text-slate-600 mt-2">先將模組重新上電。如果燈還是熄滅，而且這顆模組以前配對過，請先在原本的 App 移除裝置，再依<a href="mt.html#reset" class="text-sky-600 hover:underline">重設步驟</a>清除配對。</p>
+                        </details>
+                        <details class="p-4">
+                            <summary class="font-semibold">綠燈閃得非常快</summary>
+                            <p class="text-slate-600 mt-2">這是授權驗證異常。請記下模組的 MAC，傳 LINE 給我們處理。</p>
+                        </details>
+                        <details class="p-4">
+                            <summary class="font-semibold">模組完全沒反應，或一直重開</summary>
+                            <p class="text-slate-600 mt-2">先換一條 USB-C 線或充電器試試。還是不行的話，請用 <a href="mt.html#ota" class="text-sky-600 hover:underline">USB 線上燒錄</a>重新安裝韌體。</p>
+                        </details>
+                    </div>
+                    <a data-more class="block bg-slate-50 border-t border-slate-200 px-4 py-3 text-sky-600 font-semibold hover:underline"></a>
+                </div>
+            </section>
+
+            <!-- ========== MT 版 2：掃碼 ========== -->
+            <section data-step="mt-2" class="space-y-6" hidden>
+                <h2 class="text-2xl font-bold text-slate-900" tabindex="-1">掃 QR code 配對</h2>
+                <ol class="steps space-y-6 text-lg text-slate-700">
+                    <li>
+                        <p class="font-semibold">打開 <span data-fill="app"></span>，選「新增裝置」</p>
+                        <p class="text-slate-600 mt-1">手機靠近模組，掃描模組背面貼紙的 QR code，或輸入 11 碼配對碼。</p>
+                    </li>
+                    <li>
+                        <p class="font-semibold">依 App 指示完成，約 1～2 分鐘</p>
+                        <p class="text-slate-600 mt-1">家中 Wi-Fi 會自動傳給模組。出現「未經認證的配件」時，選擇仍要加入；要您選網路時，選 2.4GHz 的。</p>
+                    </li>
+                    <li>
+                        <p class="font-semibold">等綠燈完全熄滅</p>
+                        <div class="mt-2 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-r-lg text-base">
+                            <p><b>App 顯示成功後先別拔電。</b>模組還要約 10～20 秒儲存設定，太早拔電需要重新設定。</p>
+                        </div>
+                        <p class="text-slate-600 mt-2">現在只接 USB，冷氣還不會有反應，屬正常現象。</p>
+                    </li>
+                </ol>
+
+                <div class="stuck border border-slate-200 rounded-xl overflow-hidden">
+                    <p class="bg-slate-50 px-4 py-3 font-bold"><i class="fa-solid fa-circle-question text-sky-600 mr-1"></i>卡住了？</p>
+                    <div>
+                        <details class="p-4">
+                            <summary class="font-semibold">App 找不到裝置，或配對失敗</summary>
+                            <p class="text-slate-600 mt-2">確認手機連的是 2.4GHz Wi-Fi、藍牙已開啟，使用 Google Home 或 Aqara 時網關在線。接著將模組重新上電，等綠燈慢慢亮、慢慢暗再掃一次。</p>
+                        </details>
+                        <details class="p-4">
+                            <summary class="font-semibold">這顆模組以前配對過</summary>
+                            <p class="text-slate-600 mt-2">請先在 App 移除舊裝置，再到模組<a href="mt.html#ui" class="text-sky-600 hover:underline">網頁控制台</a>的「系統」分頁按「<b>清除配對</b>」，綠燈回到慢慢亮、慢慢暗後重新掃碼。</p>
+                        </details>
+                        <details class="p-4">
+                            <summary class="font-semibold">配對貼紙不見了</summary>
+                            <p class="text-slate-600 mt-2">可以線上查回同一組 QR code，請看 <a href="mt.html#ts" class="text-sky-600 hover:underline">MT 版故障排除</a>。</p>
+                        </details>
+                    </div>
+                    <a data-more class="block bg-slate-50 border-t border-slate-200 px-4 py-3 text-sky-600 font-semibold hover:underline"></a>
+                </div>
+            </section>
+
+            <!-- ========== 最後一步：裝到電器（兩個版本共用） ========== -->
+            <section data-step="std-4 mt-3" class="space-y-6" hidden>
+                <h2 class="text-2xl font-bold text-slate-900" tabindex="-1">裝到電器上</h2>
+
+                <div class="bg-red-100 border-l-4 border-red-500 text-red-800 p-4 rounded-r-lg" role="alert">
+                    <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>插錯位置會燒毀模組，且不保固</p>
+                    <p>插得進去不代表插對。不確定時請先停下來，拍主機板照片傳 LINE 詢問。</p>
+                </div>
+
+                <!-- MT 版在這一步才選廠牌 -->
+                <div id="brandPick">
+                    <p class="text-lg font-semibold mb-3">您的冷氣是哪個廠牌？</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <button class="pick" data-brand="pa">國際</button>
+                        <button class="pick" data-brand="ht">日立</button>
+                        <button class="pick" data-brand="dk">大金</button>
+                        <button class="pick text-sky-700" data-brand="mt">三菱電機</button>
+                        <button class="pick text-blue-700" data-brand="mhi">三菱重工</button>
+                    </div>
+                </div>
+
+                <ol class="steps space-y-6 text-lg text-slate-700">
+                    <li>
+                        <p class="font-semibold">拔掉 USB，並關閉電器的電源</p>
+                        <p class="text-slate-600 mt-1">拆外殼前一定要先斷電。不熟悉拆機請找專業人員。</p>
+                    </li>
+                    <li>
+                        <p class="font-semibold">找到對應的插座，接上模組</p>
+
+                        <p class="text-slate-600 mt-1">已裝有原廠 Wi-Fi 模組的，要先拆下，再把我們的模組插在同一個插座上。</p>
+                        <p data-gallery="" class="text-slate-500 mt-1">請先在上方選擇廠牌。</p>
+
+                        <div data-gallery="pa" class="mt-3 grid sm:grid-cols-2 gap-4 text-base">
+                            <figure><img loading="lazy" src="img/p.png" alt="國際外接模組插座位置"><figcaption><b>一般壁掛（例如 UJ、LJ）</b><br>機身右下角，拆下方灰色飾板，再拆白色塑膠蓋。</figcaption></figure>
+                            <figure><img loading="lazy" src="img/pa-k.jpg" alt="國際 K 系列插座位置"><figcaption><b>K 系列</b><br>拆開外殼，找 CN-SAA（4-pin）和 CN-12V（2-pin）。</figcaption></figure>
+                            <figure><img loading="lazy" src="img/pa-wifi.jpg" alt="國際內建 Wi-Fi 插座位置"><figcaption><b>內建 Wi-Fi（例如 UX、VX）</b><br>拆開外殼，找綠色 CN-SAA（5-pin），拆掉原本的接線再接上。冷氣本身的 Wi-Fi 功能要<b>保持開啟</b>，否則模組會離線。</figcaption></figure>
+                            <figure><img loading="lazy" src="img/pa-ceiling.jpg" alt="國際吊隱插座位置"><figcaption><b>吊隱（含 UK 系列）</b><br>找 CN-SAA（4-pin）和 CN-12V（2-pin）。</figcaption></figure>
+                        </div>
+
+                        <div data-gallery="ht" class="mt-3 grid sm:grid-cols-2 gap-4 text-base">
+                            <figure><img loading="lazy" src="img/ht.jpg" alt="日立壁掛插座位置"><figcaption><b>壁掛</b><br>掀開上蓋，鬆開右邊螺絲。插座是黑色 CN10 或白色 CN30。</figcaption></figure>
+                            <figure><img loading="lazy" src="img/ht-ceiling.jpg" alt="日立吊隱插座位置（新型號）"><figcaption><b>吊隱（新型號）</b><br>找黑色插座。</figcaption></figure>
+                            <figure><img loading="lazy" src="img/ht-ceiling-2.jpg" alt="日立吊隱插座位置（舊型號）"><figcaption><b>吊隱（部分舊型號）</b><br>插座是這種形式。</figcaption></figure>
+                        </div>
+
+                        <div data-gallery="dk" class="mt-3 text-base">
+                            <figure><img loading="lazy" src="img/daikin.jpg" alt="大金插座位置"><figcaption>拆開外殼，主機板上會有 S21、S21 mini、S403、S403 mini 其中一種。</figcaption></figure>
+                        </div>
+
+                        <div data-gallery="mt" class="mt-3 text-base">
+                            <figure><img loading="lazy" src="img/CN105.jpg" alt="三菱電機插座位置"><figcaption>拆開外殼，面對主機的右下方，找標示 <b>CN105</b> 的紅色或白色 5-pin 插座。</figcaption></figure>
+                        </div>
+
+                        <div data-gallery="mhi" class="mt-3 text-base">
+                            <figure><img loading="lazy" src="img/CNS.jpg" alt="三菱重工插座位置"><figcaption>拆開外殼，找主機板上標示 <b>CNS</b> 的 5-pin 插座。吊隱 FDUM 開頭的型號不支援。</figcaption></figure>
+                        </div>
+
+                        <div data-gallery="none" class="mt-3 bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-r-lg text-base text-emerald-800">
+                            <p>這類機型目前沒有圖解。請把<b>完整型號與主機板照片</b>傳 LINE 給我們確認後再安裝。</p>
+                        </div>
+                    </li>
+                    <li>
+                        <p class="font-semibold">固定模組，裝回外殼</p>
+                        <p class="text-slate-600 mt-1">不要碰到主機板或金屬零件，也不要放進金屬盒，訊號會變差。別塞得太深，之後比較好拿。</p>
+                    </li>
+                    <li>
+                        <p class="font-semibold">恢復供電，用 <span data-fill="app"></span> 開關一次</p>
+                        <p class="text-slate-600 mt-1">電器有反應就完成了。</p>
+                    </li>
+                </ol>
+
+                <div class="stuck border border-slate-200 rounded-xl overflow-hidden">
+                    <p class="bg-slate-50 px-4 py-3 font-bold"><i class="fa-solid fa-circle-question text-sky-600 mr-1"></i>卡住了？</p>
+                    <div>
+                        <details class="p-4">
+                            <summary class="font-semibold">綠燈從頭到尾都沒亮過</summary>
+                            <p class="text-slate-600 mt-2">模組沒有供電。請先關閉電器電源，再檢查插座位置是否正確、線材有沒有接好。</p>
+                        </details>
+                        <details class="p-4" data-kind="std">
+                            <summary class="font-semibold">在線上，但電器沒有反應</summary>
+                            <p class="text-slate-600 mt-2">先到 HA 的裝置頁按 <b>Restart 重開機</b>；國際、日立的機型可先按 <b>Get Info</b>，看能不能讀到電器資訊。還是沒有的話，關閉電器電源後檢查插座位置，並把<b>型號貼紙與接線照片</b>傳 LINE 給我們。不要換插其他插座試。</p>
+                        </details>
+                        <details class="p-4" data-kind="mt">
+                            <summary class="font-semibold">在線上，但電器沒有反應</summary>
+                            <p class="text-slate-600 mt-2">請先關閉電器電源，再檢查插座位置與線材是否接好，並把<b>型號貼紙與接線照片</b>傳 LINE 給我們。不要換插其他插座試。</p>
+                        </details>
+                        <details class="p-4" data-kind="std">
+                            <summary class="font-semibold">不能調風速或風向</summary>
+                            <p class="text-slate-600 mt-2">日立、國際的舊款冷氣可能只支援模式切換與溫度調節，屬正常現象。</p>
+                        </details>
+                        <details class="p-4">
+                            <summary class="font-semibold">裝上後常常斷線</summary>
+                            <p class="text-slate-600 mt-2">多半是冷氣內部的訊號太弱。判斷方式請看<a href="qa.html#q4-1" class="text-sky-600 hover:underline">常見問題 Q4.1</a>。</p>
+                        </details>
+                    </div>
+                    <a data-more class="block bg-slate-50 border-t border-slate-200 px-4 py-3 text-sky-600 font-semibold hover:underline"></a>
+                </div>
+            </section>
+
+            <!-- ========== 完成 ========== -->
+            <section data-step="std-done mt-done" class="space-y-6" hidden>
+                <div class="text-center">
+                    <i class="fa-solid fa-circle-check text-emerald-500 text-6xl"></i>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-4" tabindex="-1">安裝完成！</h2>
+                </div>
+                <div data-kind="std" class="grid sm:grid-cols-2 gap-3">
+                    <a id="simLink" href="sim.html" class="pick"><i class="fa-solid fa-list-check text-sky-600 mr-2"></i>看看有哪些功能可用</a>
+                    <a href="esphome.html" class="pick"><i class="fa-solid fa-book-open text-sky-600 mr-2"></i>標準版說明書</a>
+                </div>
+                <div data-kind="mt" class="grid sm:grid-cols-2 gap-3">
+                    <a href="mt.html#multi" class="pick"><i class="fa-solid fa-plus text-teal-600 mr-2"></i>再加入其他平台</a>
+                    <a href="mt.html" class="pick"><i class="fa-solid fa-book-open text-teal-600 mr-2"></i>MT 版說明書</a>
+                </div>
+                <p class="text-center"><a href="#start" class="text-sky-600 hover:underline">再裝一台</a></p>
+            </section>
+
+            <!-- ========== 換 Wi-Fi（#wifi、#wifi-std、#wifi-mt 會展開對應版本） ========== -->
+            <section data-step="wifi wifi-std wifi-mt" class="space-y-6" hidden>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900" tabindex="-1">換 Wi-Fi</h2>
+                    <p class="text-slate-600 text-lg mt-2">模組留在電器上就能設定，請選擇您的版本。</p>
+                </div>
+
+                <div class="bg-sky-50 border-l-4 border-sky-500 p-4 rounded-r-lg text-slate-700">
+                    <p><b>只是換路由器？</b>把新路由器的 2.4GHz Wi-Fi 設成和原本一樣的名稱與密碼，模組就會自己連上，不用重新設定。</p>
+                </div>
+
+                <details data-wifi="std" class="group border border-slate-200 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                    <summary class="flex items-center justify-between p-4 cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors list-none select-none">
+                        <h3 class="text-xl font-bold"><i class="fa-solid fa-microchip text-sky-600 mr-2"></i>ESPhome 標準版</h3>
+                        <span class="text-slate-500 group-open:rotate-180 transition-transform duration-300"><i class="fa-solid fa-chevron-down"></i></span>
+                    </summary>
+                    <div class="p-5 border-t border-slate-200">
+                        <ol class="steps space-y-5 text-lg text-slate-700">
+                            <li>
+                                <p class="font-semibold">等模組開出熱點</p>
+                                <p class="text-slate-600 mt-1">連不到原本的 Wi-Fi 時，模組會自己重新建立熱點。如果舊的 Wi-Fi 還開著，請先關掉，熱點才會出現。</p>
+                            </li>
+                            <li>
+                                <p class="font-semibold">手機連上模組的熱點</p>
+                                <p class="text-slate-600 mt-1">冷氣的名稱開頭是 <span class="font-mono">ac-st01</span>，其他電器請看<a href="esphome.html#wifi" class="text-sky-600 hover:underline">各機型的熱點名稱</a>。密碼是 <b class="font-mono">12345678</b>。</p>
+                            </li>
+                            <li>
+                                <p class="font-semibold">選擇新的 2.4GHz Wi-Fi</p>
+                                <p class="text-slate-600 mt-1">用瀏覽器開啟 <a href="http://192.168.4.1/wifi" target="_blank" rel="noopener" class="text-sky-600 hover:underline">192.168.4.1/wifi</a>，輸入密碼後按 <b>SAVE</b>。模組連上後，Home Assistant 會自動恢復連線。</p>
+                            </li>
+                        </ol>
+                        <p class="text-slate-500 mt-5">HK 版、終極版的步驟相同，熱點名稱請看 <a href="hk.html" class="text-sky-600 hover:underline">HK 版</a>或<a href="ult.html" class="text-sky-600 hover:underline">終極版</a>說明書。</p>
+                    </div>
+                </details>
+
+                <details data-wifi="mt" class="group border border-slate-200 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
+                    <summary class="flex items-center justify-between p-4 cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors list-none select-none">
+                        <h3 class="text-xl font-bold"><i class="fa-solid fa-qrcode text-teal-600 mr-2"></i>MT 版</h3>
+                        <span class="text-slate-500 group-open:rotate-180 transition-transform duration-300"><i class="fa-solid fa-chevron-down"></i></span>
+                    </summary>
+                    <div class="p-5 border-t border-slate-200 space-y-6">
+                        <div class="bg-emerald-50 border-l-4 border-emerald-500 text-emerald-800 p-4 rounded-r-lg">
+                            <p>兩種情況都<b>不用重新配對</b>。</p>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-sky-700 mb-3">舊的 Wi-Fi 還能用</h4>
+                            <ol class="steps space-y-4 text-lg text-slate-700">
+                                <li><p>用瀏覽器開啟模組的<a href="mt.html#ui" class="text-sky-600 hover:underline">網頁控制台</a>。</p></li>
+                                <li><p>到「<b>系統</b>」分頁，按「<b>變更 WiFi</b>」。</p></li>
+                                <li><p>選擇新的 2.4GHz Wi-Fi，輸入密碼後送出。</p></li>
+                            </ol>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-sky-700 mb-3">舊的 Wi-Fi 已經不能用</h4>
+                            <ol class="steps space-y-4 text-lg text-slate-700">
+                                <li><p>等約 2 分鐘，綠燈變成<b>快閃</b>，代表模組已開出熱點。</p></li>
+                                <li><p>手機連上 <span class="font-mono">mt-st01</span> 開頭的熱點，不用密碼。</p></li>
+                                <li><p>在跳出的設定頁選擇新的 2.4GHz Wi-Fi 並輸入密碼。沒有跳出時，用瀏覽器開啟 <a href="http://192.168.4.1" target="_blank" rel="noopener" class="text-sky-600 hover:underline">192.168.4.1</a>。</p></li>
+                            </ol>
+                        </div>
+                    </div>
+                </details>
+
+                <p><a href="#start" class="text-sky-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i>回安裝指南</a></p>
+            </section>
+
+            <!-- 上一步／下一步 -->
+            <div id="nav" class="flex items-center gap-3" hidden>
+                <a id="prev" class="px-1 sm:px-4 py-3 text-slate-600 font-semibold hover:text-sky-700 whitespace-nowrap"><i class="fa-solid fa-arrow-left mr-1"></i>上一步</a>
+                <button id="next"
+                    class="flex-1 bg-sky-600 text-white text-lg font-semibold px-4 py-3 rounded-lg shadow hover:bg-sky-700 transition-colors disabled:bg-slate-300 disabled:shadow-none disabled:cursor-not-allowed"></button>
+            </div>
+
+            <!-- 聯絡方式 -->
+            <div class="text-center border-t border-slate-200 pt-6">
+                <h3 class="text-xl font-semibold text-slate-800">需要協助嗎？</h3>
+                <p class="text-slate-600 mt-2">可先看<a href="qa.html" class="text-sky-600 hover:underline">常見問題</a>，或加入 Line@ 詢問。</p>
+                <a href="https://line.me/R/ti/p/@066hhxou" target="_blank" rel="noopener"
+                    class="mt-4 text-2xl font-bold text-green-600 bg-green-50 hover:bg-green-100 transition-colors py-2 px-4 rounded-lg inline-block">@066hhxou</a>
+                <p id="copyProgress" class="mt-3" hidden><button class="text-sky-600 hover:underline"><i class="fa-solid fa-copy mr-1"></i>複製目前進度，貼給客服</button></p>
+            </div>
+
+        </main>
+
+        <div class="text-center mt-8">
+            <a href="index.html"
+                class="inline-block bg-sky-600 text-white font-semibold px-4 py-2 rounded-lg shadow hover:bg-sky-700 transition-colors">
+                &larr; 回說明書目錄
+            </a>
+        </div>
+
+        <footer class="text-center mt-6 text-slate-500 text-sm">
+            <p>&copy; 2026 Simon IoT. All Rights Reserved.</p>
+        </footer>
+    </div>
+
+    <!-- 圖片放大 -->
+    <div id="imageModal" class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center p-4 z-50" role="dialog" aria-label="放大圖片">
+        <button id="closeModal" class="absolute top-4 right-6 text-white text-4xl font-bold hover:text-gray-300" aria-label="關閉">&times;</button>
+        <img id="modalImage" src="" alt="" class="max-w-full max-h-full rounded-lg shadow-2xl">
+    </div>
+
+    <script>
+        // 步驟以網址錨點切換（例如 guide.html#std-2），手機返回鍵、重新整理都能用，客服也能直接傳某一步的連結
+        const FLOWS = {
+            std: { name: '標準版', steps: ['選擇電器', '連上 Wi-Fi', '加入 Home Assistant', '裝到電器上'], next: ['', '已按 SAVE，下一步', '看得到實體了', '可以正常控制了'] },
+            mt: { name: 'MT 版', steps: ['準備配對', '掃 QR code', '裝到電器上'], next: ['綠燈慢慢亮暗了', '綠燈已熄滅', '可以正常控制了'] }
+        };
+        // 標準版機型：名稱、熱點名稱、安裝圖解、是否有舊款(v2)熱點
+        const MODELS = {
+            pa: ['國際冷氣', 'ac-st01-pa', 'pa', true],
+            ht: ['日立冷氣', 'ac-st01-ht', 'ht', true],
+            dk: ['大金冷氣', 'ac-st01-dk', 'dk'],
+            mt: ['三菱電機冷氣', 'ac-st01-mt', 'mt'],
+            'mhi-w': ['三菱重工壁掛', 'ac-st01-mhi-w', 'mhi'],
+            'mhi-c': ['三菱重工吊隱', 'ac-st01-mhi-c', 'mhi'],
+            dehu: ['日立除濕機', 'st01-dehumidifier', 'none'],
+            mdl: ['米多力吊隱除濕機', 'mdl-dehumidifier', 'none'],
+            erv: ['日立全熱交換', 'erv-st01-ht', 'none']
+        };
+
+        const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+        let pick = {};
+        try { pick = JSON.parse(localStorage.getItem('siot-guide')) || {}; } catch { }
+        const save = () => { try { localStorage.setItem('siot-guide', JSON.stringify(pick)); } catch { } };
+
+        function current() {
+            let step = location.hash.slice(1) || 'start';
+            if (![...$$('[data-step]')].some(s => s.dataset.step.split(' ').includes(step))) step = 'start';
+            // 還沒選機型／App 就直接開後面的步驟時，先回第一步
+            if (/^std-[2-4]$/.test(step) && !MODELS[pick.model]) step = 'std-1';
+            if (/^mt-[23]$/.test(step) && !pick.app) step = 'mt-1';
+            return step;
+        }
+
+        function update() {
+            const step = current(), [kind, no] = step.split('-'), flow = FLOWS[kind], i = Number(no) - 1;
+            const inFlow = !!flow && i >= 0, model = MODELS[pick.model];
+
+            $$('[data-step]').forEach(s => s.hidden = !s.dataset.step.split(' ').includes(step));
+            $('#pageHead').className = step === 'start' ? 'text-center my-8' : 'text-center my-4';
+            $('#pageHead h1').className = 'font-bold text-sky-700 ' + (step === 'start' ? 'text-3xl sm:text-4xl' : 'text-xl');
+            $('#pageHead p').hidden = step !== 'start';
+
+            if (kind === 'wifi') $$('[data-wifi]').forEach(d => d.open = d.dataset.wifi === no);
+
+            // 依選擇填入內容
+            $$('[data-fill="ap"]').forEach(e => e.textContent = model ? model[1] : '');
+            $$('[data-fill="app"]').forEach(e => e.textContent = kind === 'mt' ? pick.app || 'App' : 'Home Assistant');
+            $('#oldAp').hidden = !(model && model[3]);
+            $$('[data-app]').forEach(b => b.setAttribute('aria-pressed', b.dataset.app === pick.app));
+            $$('[data-model]').forEach(b => b.setAttribute('aria-pressed', b.dataset.model === pick.model));
+            $$('[data-brand]').forEach(b => b.setAttribute('aria-pressed', b.dataset.brand === pick.brand));
+            $('[data-need]').hidden = !pick.app;
+            $$('[data-for-app]').forEach(p => p.hidden = p.dataset.forApp !== pick.app);
+            $('#brandPick').hidden = kind !== 'mt';
+            const gallery = kind === 'mt' ? pick.brand || '' : model ? model[2] : '';
+            $$('[data-gallery]').forEach(g => g.hidden = g.dataset.gallery !== gallery);
+            $('#simLink').href = 'sim.html' + (model && pick.model !== 'mdl' ? '#' + pick.model.replace(/-[wc]$/, '') : '');
+            $$('[data-more]').forEach(a => {
+                a.href = kind === 'mt' ? 'mt.html#ts' : step === 'std-3' ? 'qa.html#ch3' : 'qa.html#ch4';
+                a.textContent = (kind === 'mt' ? '看 MT 版完整故障排除' : '看更多常見問題') + ' →';
+            });
+            $$('[data-kind]').forEach(d => d.hidden = d.dataset.kind !== kind);
+
+            // 進度列與按鈕
+            $('#progress').hidden = $('#nav').hidden = $('#copyProgress').hidden = !inFlow;
+            if (!inFlow) return;
+            const chosen = i === 0 ? '' : kind === 'mt' ? pick.app : model[0];
+            $('#progressText').textContent = `步驟 ${i + 1} / ${flow.steps.length}`;
+            $('#progressPick').textContent = `　${flow.name}${chosen ? '・' + chosen : ''}`;
+            $('#progressBar').innerHTML = flow.steps.map((_, n) => `<span class="h-1.5 flex-1 rounded-full ${n <= i ? 'bg-sky-600' : 'bg-slate-200'}"></span>`).join('');
+            $('#prev').href = i === 0 ? '#start' : `#${kind}-${i}`;
+            $('#next').hidden = step === 'std-1';
+            $('#next').disabled = (step === 'mt-1' && !pick.app) || (step === 'mt-3' && !pick.brand);
+            $('#next').textContent = step === 'mt-1' && !pick.app ? '請先選擇 App' : step === 'mt-3' && !pick.brand ? '請先選擇廠牌' : flow.next[i];
+            $('#next').onclick = () => location.hash = i + 1 < flow.steps.length ? `${kind}-${i + 2}` : `${kind}-done`;
+            $('#copyProgress button').dataset.copy = `版本：${flow.name}\n` +
+                (kind === 'mt' ? `App：${pick.app || '未選'}\n廠牌：${pick.brand ? $(`[data-brand="${pick.brand}"]`).textContent : ''}` : `電器：${chosen || '未選'}`) +
+                `\n目前步驟：${flow.steps[i]}\n遇到的問題：`;
+        }
+
+        function show() {
+            // 若被帶回第一步，網址也要同步，否則下一步的錨點相同會沒有反應
+            const step = current();
+            if (location.hash && location.hash.slice(1) !== step) history.replaceState(null, '', '#' + step);
+            update();
+            window.scrollTo(0, 0);
+            const h = [...$$('[data-step] h2')].find(e => !e.closest('[hidden]'));
+            if (h && location.hash) h.focus({ preventScroll: true });
+        }
+
+        $$('[data-model]').forEach(b => b.onclick = () => { pick.model = b.dataset.model; save(); location.hash = 'std-2'; });
+        $$('[data-app]').forEach(b => b.onclick = () => { pick.app = b.dataset.app; save(); update(); });
+        $$('[data-brand]').forEach(b => b.onclick = () => { pick.brand = b.dataset.brand; save(); update(); });
+
+        document.addEventListener('click', e => {
+            const b = e.target.closest('[data-copy]');
+            if (!b) return;
+            const old = b.innerHTML, done = () => { b.textContent = '已複製'; setTimeout(() => b.innerHTML = old, 1500); };
+            const manual = () => prompt('請長按選取後複製', b.dataset.copy);
+            navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy).then(done, manual) : manual();
+        });
+
+        // 圖解：統一樣式，點擊放大
+        const modal = $('#imageModal');
+        $$('figure').forEach(f => {
+            f.className = 'border border-slate-200 rounded-xl overflow-hidden';
+            f.querySelector('figcaption').className = 'p-3 text-slate-600';
+            const img = f.querySelector('img');
+            img.className = 'w-full max-h-72 object-contain bg-slate-100 cursor-pointer';
+            img.tabIndex = 0;
+            img.title = '點擊圖片可放大';
+            const open = () => { $('#modalImage').src = img.src; $('#modalImage').alt = img.alt; modal.classList.replace('hidden', 'flex'); $('#closeModal').focus(); };
+            img.onclick = open;
+            img.onkeydown = e => { if (e.key === 'Enter') open(); };
+        });
+        const closeModal = () => modal.classList.replace('flex', 'hidden');
+        $('#closeModal').onclick = closeModal;
+        modal.onclick = e => { if (e.target === modal) closeModal(); };
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+        window.addEventListener('hashchange', show);
+        show();
+    </script>
+</body>
+
+</html>

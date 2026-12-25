@@ -54,37 +54,29 @@
         <main class="bg-white rounded-2xl shadow-lg p-6 sm:p-8 space-y-8">
 
             <!-- 重要警告訊息 -->
-            <div class="space-y-4">
-                <div class="bg-red-100 border-l-4 border-red-500 text-red-800 p-4 rounded-r-lg" role="alert">
-                    <p class="font-bold">上機前務必確認插對地方！</p>
-                    <p>如因插錯腳座造成模組或電器損壞恕不負責。</p>
-                </div>
-                <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-r-lg" role="alert">
-                    <p class="font-bold">請先透過 USB 測試連線！</p>
-                    <p>請先插上 USB 電源，確認模組可成功連上家中網路及 Home Assistant 後，再安裝到電器上。</p>
-                </div>
+            <div class="bg-red-100 border-l-4 border-red-500 text-red-800 p-4 rounded-r-lg" role="alert">
+                <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>上機前務必確認插對地方！</p>
+                <p>如因插錯腳座造成模組或電器損壞恕不負責。</p>
             </div>
 
-            <!-- 安裝位置參考 (重要引導) -->
-            <div class="bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-r-lg mb-8">
-                <div class="flex items-start">
-                    <div class="flex-shrink-0">
-                        <i class="fa-solid fa-circle-question text-emerald-600 mt-1"></i>
-                    </div>
-                    <div class="ml-3">
-                        <h3 class="text-emerald-800 font-bold">還不知道模組該插在哪裡？</h3>
-                        <p class="text-emerald-700 mt-1 mb-2">請務必先確認您的冷氣/除濕機安裝位置，以免插錯。</p>
-                        <a href="where.html"
-                            class="inline-block bg-emerald-600 text-white text-sm font-semibold px-4 py-2 rounded shadow hover:bg-emerald-700 transition-colors">
-                            查看安裝位置圖解 &rarr;
-                        </a>
-                    </div>
+            <!-- 安裝入口（步驟都在安裝指南） -->
+            <div id="set" class="bg-sky-50 border border-sky-200 rounded-xl p-5 sm:p-6">
+                <h2 class="text-2xl font-bold text-slate-900"><i class="fa-solid fa-screwdriver-wrench text-sky-600 mr-2"></i>第一次安裝？</h2>
+                <p class="text-slate-600 text-lg mt-2">先接 USB 連上 Wi-Fi 與 Home Assistant，再裝到電器上，共 4 個步驟。</p>
+                <div class="mt-4 flex flex-col sm:flex-row gap-3">
+                    <a href="guide.html#std-1"
+                        class="bg-sky-600 text-white text-lg text-center font-semibold px-6 py-3 rounded-lg shadow hover:bg-sky-700 transition-colors">
+                        開始安裝 &rarr;
+                    </a>
+                    <a href="where.html"
+                        class="bg-white border border-sky-600 text-sky-700 text-lg text-center font-semibold px-6 py-3 rounded-lg hover:bg-sky-50 transition-colors">
+                        查看安裝位置圖解
+                    </a>
                 </div>
             </div>
-
 
             <!-- 產品介紹 (Collapsible) -->
-            <details id="pd"
+            <details id="pd" open
                 class="group border border-slate-200 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
                 <summary
                     class="flex items-center justify-between p-4 cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors list-none select-none">
@@ -104,10 +96,38 @@
                     <div class="space-y-6 text-lg text-slate-700">
                         <p class="text-slate-600">本模組透過 <span class="font-semibold">ESPhome</span> 將您的空調接入 <span
                                 class="font-semibold">Home Assistant (HA)</span>，讓冷氣、除濕機或全熱交換都能用手機 App、語音助理或自動化來控制，
-                            所有資料都留在家中本地、不需要經過外部雲端。目前支援國際、日立、大金、三菱<b>電機</b>及三菱<b>重工</b>空調，以及日立除濕機、米多力吊隱除濕機與日立全熱交換。</p>
+                            所有資料都留在家中本地、不需要經過外部雲端。</p>
+
+                        <div class="space-y-3">
+                            <p class="text-slate-600">目前支援以下廠牌與電器：</p>
+                            <p class="font-bold text-slate-800"><i class="fa-solid fa-snowflake text-sky-600 mr-2"></i>冷氣</p>
+                            <ul class="ml-4 space-y-1 text-slate-600 list-disc list-inside">
+                                <li><span class="font-semibold">國際 (Panasonic)</span>（含舊款機型）</li>
+                                <li><span class="font-semibold">日立 (Hitachi)</span>（含舊款機型）</li>
+                                <li><span class="font-semibold">大金 (Daikin)</span></li>
+                                <li><span class="font-semibold">三菱重工 (Mitsubishi Heavy Industries)</span>：壁掛、吊隱</li>
+                                <li><span class="font-semibold">三菱電機 (Mitsubishi Electric)</span></li>
+                            </ul>
+                            <p class="font-bold text-slate-800"><i class="fa-solid fa-droplet text-sky-600 mr-2"></i>除濕機</p>
+                            <ul class="ml-4 space-y-1 text-slate-600 list-disc list-inside">
+                                <li><span class="font-semibold">日立 (Hitachi)</span>：一般落地型、吊隱</li>
+                                <li><span class="font-semibold">米多力</span>：吊隱</li>
+                            </ul>
+                            <p class="font-bold text-slate-800"><i class="fa-solid fa-fan text-sky-600 mr-2"></i>全熱交換</p>
+                            <ul class="ml-4 space-y-1 text-slate-600 list-disc list-inside">
+                                <li><span class="font-semibold">日立 (Hitachi)</span></li>
+                            </ul>
+                        </div>
 
                         <p class="mt-4 text-slate-600">接入 HA 後，除了基本的開關、模式、溫度與風速控制，還能依機型讀取室內外溫度、濕度、用電量、壓縮機頻率等豐富的運轉資訊，
                             並搭配自動化、場景與語音助理使用。</p>
+
+                        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-r-lg">
+                            <p class="font-bold">需要 Home Assistant Core 2025.11（含）以後的版本</p>
+                            <p class="mt-1">版本太舊會看不到任何實體，可在 HA 的「設定」&gt;「關於」查看。</p>
+                        </div>
+
+                        <p class="text-slate-600"><b>舊款機型：</b>日立、國際的舊款冷氣可能僅支援模式切換及溫度調節，若其他功能（如風速、風向）無法使用，此為正常現象。</p>
 
                         <!-- 實體模擬畫面引導 -->
                         <div class="mt-2 bg-sky-50 border-l-4 border-sky-500 p-4 rounded-r-lg">
@@ -124,111 +144,61 @@
                 </div>
             </details>
 
-            <!-- 設定步驟 (Collapsible) -->
-            <details
+            <details id="wifi"
                 class="group border border-slate-200 rounded-xl overflow-hidden open:shadow-md transition-all duration-300">
                 <summary
                     class="flex items-center justify-between p-4 cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors list-none select-none">
-                    <h2 class="text-2xl font-bold text-slate-900">設定步驟</h2>
-                    <span class="text-slate-500 group-open:rotate-180 transition-transform duration-300">
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-2xl font-bold text-slate-900">換 Wi-Fi／熱點名稱</h2>
+                        <a href="#wifi" class="text-slate-400 hover:text-sky-600 transition-colors"
+                            onclick="event.stopPropagation();"><i class="fa-solid fa-link text-lg"></i></a>
+                    </div>
+                    <span class="text-slate-500 group-open:rotate-180 transition-transform duration-300"><i
+                            class="fa-solid fa-chevron-down"></i></span>
                 </summary>
 
                 <div class="p-6 border-t border-slate-200 bg-white">
-                    <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-r-lg mb-6"
-                        role="alert">
-                        <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>請先確認 Home Assistant 版本！</p>
-                        <p class="mt-1">Home Assistant Core 必須為 <b>2025.11（含）以後</b>的版本，否則模組加入後會<b>看不到任何實體</b>。可在 HA
-                            的「設定」&gt;「關於」查看目前版本，太舊請先更新 HA 再繼續以下步驟。</p>
-                    </div>
-                    <ol class="list-decimal list-inside space-y-6 text-lg text-slate-700">
-                        <!-- 步驟 1 -->
-                        <li>
-                            <span class="font-semibold">開啟 Wi-Fi 熱點：</span>
-                            <p class="ml-6 mt-1 text-slate-600">從模組的 USB-C 孔上電後，等待約 30 秒，模組會自動建立一個 Wi-Fi 熱點。</p>
-                        </li>
+                    <p class="text-lg text-slate-600">換了路由器或 Wi-Fi 密碼時，模組連不到原本的網路，會自己重新建立熱點。請依「<a href="guide.html#wifi-std"
+                            class="text-sky-600 hover:underline font-semibold">安裝指南的換 Wi-Fi 說明</a>」重新設定，熱點密碼為 <code
+                            class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">12345678</code>。</p>
+                    <h3 class="text-xl font-bold text-sky-700 mt-6">各機型的熱點名稱</h3>
+                    <p class="text-slate-600 mt-2">名稱後面會再帶一段 MAC 碼，例如 <code class="font-mono">ac-st01-pa-a1b2c3</code>。</p>
+                    <ul class="list-disc list-inside mt-2 space-y-1 text-slate-600">
+                            <li>國際冷氣: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-pa</code>
+                            </li>
+                            <li>日立冷氣: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-ht</code>
+                            </li>
+                            <li>大金冷氣: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-dk</code>
+                            </li>
+                            <li><span class="font-bold text-sky-700">三菱電機</span>冷氣: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-mt</code>
+                            </li>
+                            <li>日立除濕機: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">st01-dehumidifier</code>
+                            </li>
+                            <li>米多力吊隱除濕機: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">mdl-dehumidifier</code>
+                            </li>
+                            <li><span class="font-bold text-blue-700">三菱重工</span>壁掛: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-mhi-w</code>
+                            </li>
+                            <li><span class="font-bold text-blue-700">三菱重工</span>吊隱: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-mhi-c</code>
+                            </li>
+                            <li>國際舊款冷氣: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-pa-v2</code>
+                            </li>
+                            <li>日立舊款冷氣: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-ht-v2</code>
+                            </li>
+                            <li>日立全熱交換: <code
+                                    class="inline-block bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">erv-st01-ht</code>
+                            </li>
 
-                        <!-- 步驟 2 -->
-                        <li>
-                            <span class="font-semibold">辨識您的設備：</span>
-                            <p class="ml-6 mt-1 text-slate-600">根據您的電器品牌，找到開頭為下列名稱的 Wi-Fi 熱點（名稱後面會再帶一段 MAC 碼，例如 <code class="font-mono">ac-st01-pa-a1b2c3</code>）：</p>
-                            <ul class="list-disc list-inside ml-10 mt-2 space-y-1 text-slate-600">
-                                <li>國際冷氣: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-pa</code>
-                                </li>
-                                <li>日立冷氣: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-ht</code>
-                                </li>
-                                <li>大金冷氣: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-dk</code>
-                                </li>
-                                <li><span class="font-bold text-sky-700">三菱電機</span>冷氣: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-mt</code>
-                                </li>
-                                <li>日立除濕機: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">st01-dehumidifier</code>
-                                </li>
-                                <li>米多力吊隱除濕機: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">mdl-dehumidifier</code>
-                                </li>
-                                <li><span class="font-bold text-blue-700">三菱重工</span>壁掛: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-mhi-w</code>
-                                </li>
-                                <li><span class="font-bold text-blue-700">三菱重工</span>吊隱: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-mhi-c</code>
-                                </li>
-                                <li>國際舊款冷氣: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-pa-v2</code>
-                                </li>
-                                <li>日立舊款冷氣: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">ac-st01-ht-v2</code>
-                                </li>
-                                <li>日立全熱交換: <code
-                                        class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">erv-st01-ht</code>
-                                </li>
-
-                            </ul>
-                        </li>
-
-                        <!-- 步驟 3 -->
-                        <li>
-                            <span class="font-semibold">連線至熱點：</span>
-                            <p class="ml-6 mt-1 text-slate-600">熱點連線密碼為 <code
-                                    class="bg-slate-200 text-slate-800 px-2 py-1 rounded-md font-mono">12345678</code>。連上後，在瀏覽器輸入網址
-                                <a href="http://192.168.4.1/wifi" target="_blank"
-                                    class="text-sky-600 hover:underline">192.168.4.1/wifi</a> 進入設定頁面。
-                            </p>
-                        </li>
-
-                        <!-- 步驟 4 -->
-                        <li>
-                            <span class="font-semibold">設定 Wi-Fi 連線：</span>
-                            <p class="ml-6 mt-1 text-slate-600">在設定頁面中，選擇您家中的 2.4GHz Wi-Fi 名稱，並輸入密碼，然後按下 <span
-                                    class="font-bold">SAVE</span>。</p>
-                        </li>
-
-                        <!-- 步驟 5 -->
-                        <li>
-                            <span class="font-semibold">確認設備上線：</span>
-                            <p class="ml-6 mt-1 text-slate-600">模組重啟後會自動連上您家中的 Wi-Fi。您可以在路由器的管理頁面看到新設備，其名稱後面會附加 MAC
-                                位址以供辨識。</p>
-                        </li>
-
-                        <!-- 步驟 6 -->
-                        <li>
-                            <span class="font-semibold">整合至 Home Assistant：</span>
-                            <p class="ml-6 mt-1 text-slate-600">Home Assistant (HA) 通常會自動提示發現新設備，點擊加入即可。若無自動提示，請至 HA
-                                的「設定」>「裝置與服務」>「新增整合」，搜尋並選擇 <span class="font-bold">ESPhome</span>，然後輸入模組的 IP 位址手動加入。
-                                加入後若<b>看不到任何實體</b>，請確認 HA Core 已更新到 <b>2025.11 以後</b>的版本。</p>
-                        </li>
-
-                        <!-- 步驟 7 -->
-                        <li>
-                            <span class="font-semibold">關於舊款機型：</span>
-                            <p class="ml-6 mt-1 text-slate-600">日立、國際的舊款冷氣可能僅支援模式切換及溫度調節，若其他功能（如風速、風向）無法使用，此為正常現象。</p>
-                        </li>
-                    </ol>
+                        </ul>
                 </div>
             </details>
 
@@ -326,8 +296,7 @@
                             <!-- 步驟 d -->
                             <li>
                                 <span class="font-semibold">重新設定 Wi-Fi（若有需要）：</span>
-                                <p class="ml-6 mt-1 text-slate-600">若更新後裝置 Wi-Fi 設定被清除，模組將重新建立熱點。請依照上方「設定步驟」中的 Wi-Fi
-                                    連線說明，重新完成網路設定，Home Assistant 即會自動恢復連線。（更新到 <b>26.7.13 以後</b>的版本，OTA 不會再需要重新設定
+                                <p class="ml-6 mt-1 text-slate-600">若更新後裝置 Wi-Fi 設定被清除，模組將重新建立熱點。請依照「<a href="guide.html#wifi-std" class="text-sky-600 hover:underline">安裝指南的換 Wi-Fi 說明</a>」重新完成網路設定，Home Assistant 即會自動恢復連線。（更新到 <b>26.7.13 以後</b>的版本，OTA 不會再需要重新設定
                                     Wi-Fi。）</p>
                             </li>
                         </ol>
@@ -376,7 +345,7 @@
                             <!-- 步驟 4 -->
                             <li>
                                 <span class="font-semibold">重新設定設備：</span>
-                                <p class="ml-6 mt-1 text-slate-600">燒錄完成後請先拔除 USB 線，再重新插回電源。最後，請依照上方的「設定步驟」重新將模組連上網路並加入
+                                <p class="ml-6 mt-1 text-slate-600">燒錄完成後請先拔除 USB 線，再重新插回電源。最後，請依照「<a href="guide.html#std-1" class="text-sky-600 hover:underline">安裝指南</a>」重新將模組連上網路並加入
                                     Home Assistant，最後再插回電器上。
                                 </p>
                             </li>
@@ -453,6 +422,24 @@
         </footer>
     </div>
 
+    <script>
+        // 處理網址錨點，自動展開對應的 details 區塊並滾動至該處
+        function handleHashTarget() {
+            const hash = window.location.hash;
+            if (hash) {
+                const target = document.querySelector(hash);
+                if (target) {
+                    const box = target.closest('details');
+                    if (box) box.open = true;
+                    setTimeout(() => {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                }
+            }
+        }
+        document.addEventListener('DOMContentLoaded', handleHashTarget);
+        window.addEventListener('hashchange', handleHashTarget);
+    </script>
 </body>
 
 </html>
